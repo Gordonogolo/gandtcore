@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" fill="none">
+  <rect width="1200" height="630" fill="#0F172A"/>
+  <!-- Background gradient orbs -->
+  <ellipse cx="900" cy="-100" rx="500" ry="300" fill="#10B981" opacity="0.08"/>
+  <ellipse cx="1300" cy="700" rx="400" ry="250" fill="#3B82F6" opacity="0.06"/>
+  
+  <!-- Logo -->
+  <g transform="translate(100, 100)">
+    <path d="M60 10L10 35l50 25 50-25-50-25zM10 85l50 25 50-25M10 60l50 25 50-25" stroke="#10B981" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <text x="130" y="55" font-family="system-ui, sans-serif" font-size="36" font-weight="700" fill="#FFFFFF">G &amp; T Core</text>
+  </g>
+
+  <!-- Headline -->
+  <text x="100" y="280" font-family="system-ui, sans-serif" font-size="52" font-weight="700" fill="#FFFFFF" style="letter-spacing:-1px">Turn Your Final-Year Project or Business Idea Into a Working System.</text>
+
+  <!-- Subheadline -->
+  <text x="100" y="360" font-family="system-ui, sans-serif" font-size="24" fill="#94A3B8" style="line-height:1.5">We build web applications, databases and M-Pesa platforms for businesses, and mentor final-year students from proposal to defense.</text>
+
+  <!-- Trust badges -->
+  <g transform="translate(100, 440)">
+    <rect x="0" y="0" width="280" height="56" rx="28" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
+    <text x="140" y="36" font-family="system-ui, sans-serif" font-size="16" font-weight="500" fill="#94A3B8" text-anchor="middle">Fast Turnaround</text>
+    
+    <rect x="300" y="0" width="380" height="56" rx="28" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
+    <text x="490" y="36" font-family="system-ui, sans-serif" font-size="16" font-weight="500" fill="#94A3B8" text-anchor="middle">Full Documentation &amp; Walkthroughs</text>
+    
+    <rect x="700" y="0" width="260" height="56" rx="28" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
+    <text x="830" y="36" font-family="system-ui, sans-serif" font-size="16" font-weight="500" fill="#94A3B8" text-anchor="middle">M-Pesa API Ready</text>
+  </g>
+
+  <!-- Bottom info -->
+  <text x="100" y="560" font-family="system-ui, sans-serif" font-size="18" fill="#64748B">Nairobi, Kenya  •  WhatsApp: +254 794 843 896  •  gandtcore.example.com</text>
+
+  <!-- Decorative code pattern -->
+  <g transform="translate(850, 150)" opacity="0.05" fill="#10B981">
+    <rect x="0" y="0" width="300" height="300" rx="12" stroke="#10B981" stroke-width="2" fill="none"/>
+    <rect x="20" y="40" width="120" height="80" rx="8" fill="#10B981" opacity="0.3"/>
+    <rect x="160" y="40" width="120" height="80" rx="8" fill="#3B82F6" opacity="0.3"/>
+    <rect x="20" y="140" width="260" height="100" rx="8" fill="#10B981" opacity="0.15"/>
+  </g>
+</svg>

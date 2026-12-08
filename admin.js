@@ -102,7 +102,7 @@ async function checkAuth() {
   if (session) {
     currentUser = session.user;
     // Check if user has admin role
-    const role = session.user.app_metadata?.role || session.user.user_metadata?.role;
+    const role = session.user.app_metadata?.role;
     if (role !== 'admin') {
       await supabase.auth.signOut();
       showToast('Admin access required', 'error');
@@ -118,7 +118,7 @@ async function signIn(email, password) {
   const { data, error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) throw error;
   
-  const role = data.user.app_metadata?.role || data.user.user_metadata?.role;
+  const role = data.user.app_metadata?.role;
   if (role !== 'admin') {
     await supabase.auth.signOut();
     throw new Error('Admin access required');
@@ -138,7 +138,7 @@ function showAdminApp() {
   $('#login-required').classList.add('hidden');
   $('#admin-app').classList.remove('hidden');
   $('#admin-email').textContent = currentUser?.email || 'Admin';
-  loadAllData();
+  loadAllData().catch((error) => showToast(error.message, 'error'));
 }
 
 function showLoginRequired() {
@@ -397,6 +397,11 @@ function getFormData(form) {
       data[key] = value;
     }
   }
+  // The id is tracked in currentEditId. A blank id breaks "Add".
+  delete data.id;
+  // Unticked checkboxes are left out of FormData, so read the box itself
+  const active = form.querySelector('[name="is_active"]');
+  if (active) data.is_active = active.checked;
   return data;
 }
 
@@ -547,7 +552,7 @@ async function handleFormSubmit(type, e) {
   }
 }
 
-async function handleDelete(type, id) {
+async function confirmDelete(type, id) {
   if (!confirm(`Delete this ${type}? This cannot be undone.`)) return;
   
   const m = modals[type];
@@ -563,6 +568,14 @@ async function handleDelete(type, id) {
 // ========================================
 // CONTACT & SETTINGS FORMS
 // ========================================
+// These tables hold one row: update it if it exists
+async function saveSingleRow(table, values) {
+  const { data, error } = await supabase.from(table).select('id').limit(1).maybeSingle();
+  if (error) throw error;
+  if (data) return handleUpdate(table, data.id, values);
+  return handleCreate(table, values);
+}
+
 $('#contact-form-admin')?.addEventListener('submit', async (e) => {
   e.preventDefault();
   const btn = e.target.querySelector('button[type="submit"]');
@@ -570,8 +583,7 @@ $('#contact-form-admin')?.addEventListener('submit', async (e) => {
   
   try {
     const formData = getFormData(e.target);
-    const { error } = await supabase.from('contact_info').upsert(formData);
-    if (error) throw error;
+    await saveSingleRow('contact_info', formData);
     showToast('Contact info saved');
   } catch (error) {
     showToast(error.message, 'error');
@@ -587,8 +599,7 @@ $('#settings-form-admin')?.addEventListener('submit', async (e) => {
   
   try {
     const formData = getFormData(e.target);
-    const { error } = await supabase.from('site_settings').upsert(formData);
-    if (error) throw error;
+    await saveSingleRow('site_settings', formData);
     showToast('Settings saved');
   } catch (error) {
     showToast(error.message, 'error');
@@ -633,14 +644,14 @@ document.addEventListener('click', async (e) => {
   // Delete buttons
   const deleteBtn = e.target.closest('.delete-btn');
   if (deleteBtn) {
-    await handleDelete(deleteBtn.dataset.table, deleteBtn.dataset.id);
+    await confirmDelete(deleteBtn.dataset.table, deleteBtn.dataset.id);
     return;
   }
   
   // Modal close
-  const closeBtn = e.target.closest('[data-dismiss]');
+  const closeBtn = e.target.closest('[data-dismiss], .modal-close');
   if (closeBtn) {
-    closeModal(closeBtn.dataset.dismiss);
+    closeModal(closeBtn.closest('.modal-overlay').id);
     return;
   }
   
@@ -681,27 +692,27 @@ async function init() {
   `;
   document.head.appendChild(style);
   
+  // Connect the login form first, so it works on every visit and after Sign Out
+  $('#login-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = e.target.querySelector('button[type="submit"]');
+    const errorEl = $('#login-error');
+    errorEl.textContent = '';
+    showLoading(btn);
+
+    try {
+      await signIn($('#login-email').value, $('#login-password').value);
+      e.target.reset();
+    } catch (error) {
+      errorEl.textContent = error.message;
+      showToast(error.message, 'error');
+    } finally {
+      hideLoading(btn);
+    }
+  });
+
   // Check for existing session
-  const authenticated = await checkAuth();
-  if (!authenticated) {
-    // Set up login form
-    $('#login-form')?.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const btn = e.target.querySelector('button[type="submit"]');
-      const errorEl = $('#login-error');
-      errorEl.textContent = '';
-      showLoading(btn);
-      
-      try {
-        await signIn($('#login-email').value, $('#login-password').value);
-      } catch (error) {
-        errorEl.textContent = error.message;
-        showToast(error.message, 'error');
-      } finally {
-        hideLoading(btn);
-      }
-    });
-  }
+  await checkAuth();
   
   // Listen for auth changes
   supabase.auth.onAuthStateChange((event, session) => {

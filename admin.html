@@ -54,6 +54,7 @@
     .status-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 100px; font-size: 12px; font-weight: 500; }
     .status-badge.active { background: rgba(16,185,129,0.15); color: #10B981; }
     .status-badge.inactive { background: rgba(239,68,68,0.15); color: #EF4444; }
+    .status-badge.pending { background: rgba(59,130,246,0.15); color: #3B82F6; }
     .empty-state { text-align: center; padding: 60px 20px; color: #64748B; }
     .empty-state svg { width: 64px; height: 64px; margin-bottom: 16px; opacity: 0.5; }
     .empty-state p { margin-bottom: 16px; }
@@ -159,11 +160,13 @@
           <span>G &amp; T Core Admin</span>
         </a>
         <div class="admin-tabs" role="tablist" aria-label="Admin sections">
-          <button role="tab" class="admin-tab active" data-panel="services" aria-selected="true">Services</button>
+          <button role="tab" class="admin-tab active" data-panel="divisions" aria-selected="true">Divisions</button>
+          <button role="tab" class="admin-tab" data-panel="services" aria-selected="false">Services</button>
           <button role="tab" class="admin-tab" data-panel="projects" aria-selected="false">Projects</button>
-          <button role="tab" class="admin-tab" data-panel="technologies" aria-selected="false">Technologies</button>
+          <button role="tab" class="admin-tab" data-panel="process" aria-selected="false">Process Steps</button>
           <button role="tab" class="admin-tab" data-panel="faqs" aria-selected="false">FAQs</button>
-          <button role="tab" class="admin-tab" data-panel="process" aria-selected="false">Process</button>
+          <button role="tab" class="admin-tab" data-panel="team" aria-selected="false">Team</button>
+          <button role="tab" class="admin-tab" data-panel="values" aria-selected="false">Values</button>
           <button role="tab" class="admin-tab" data-panel="contact" aria-selected="false">Contact</button>
           <button role="tab" class="admin-tab" data-panel="settings" aria-selected="false">Settings</button>
         </div>
@@ -177,8 +180,37 @@
     <!-- Main Content -->
     <main class="admin-main" role="main">
       
+      <!-- Divisions Panel -->
+      <section id="panel-divisions" class="admin-panel active" role="tabpanel" aria-label="Divisions management">
+        <div class="panel-header">
+          <h2>Divisions</h2>
+          <button type="button" class="btn-add" data-add="division">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Add Division
+          </button>
+        </div>
+        <div class="table-container">
+          <table class="admin-table" role="grid">
+            <thead>
+              <tr>
+                <th scope="col">Name</th>
+                <th scope="col">Slug</th>
+                <th scope="col">Color</th>
+                <th scope="col">Features</th>
+                <th scope="col">Order</th>
+                <th scope="col">Status</th>
+                <th scope="col"><span class="visually-hidden">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody id="divisions-tbody">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
       <!-- Services Panel -->
-      <section id="panel-services" class="admin-panel active" role="tabpanel" aria-label="Services management">
+      <section id="panel-services" class="admin-panel" role="tabpanel" aria-label="Services management">
         <div class="panel-header">
           <h2>Services</h2>
           <button type="button" class="btn-add" data-add="service">
@@ -191,9 +223,10 @@
             <thead>
               <tr>
                 <th scope="col">Title</th>
-                <th scope="col">Form Value</th>
+                <th scope="col">Division</th>
+                <th scope="col">Slug</th>
                 <th scope="col">Features</th>
-                <th scope="col">Icon</th>
+                <th scope="col">Examples</th>
                 <th scope="col">Order</th>
                 <th scope="col">Status</th>
                 <th scope="col"><span class="visually-hidden">Actions</span></th>
@@ -220,10 +253,11 @@
             <thead>
               <tr>
                 <th scope="col">Title</th>
+                <th scope="col">Division</th>
                 <th scope="col">Category</th>
-                <th scope="col">Tags</th>
-                <th scope="col">Order</th>
                 <th scope="col">Status</th>
+                <th scope="col">Order</th>
+                <th scope="col">Active</th>
                 <th scope="col"><span class="visually-hidden">Actions</span></th>
               </tr>
             </thead>
@@ -234,27 +268,29 @@
         </div>
       </section>
 
-      <!-- Technologies Panel -->
-      <section id="panel-technologies" class="admin-panel" role="tabpanel" aria-label="Technologies management">
+      <!-- Process Steps Panel -->
+      <section id="panel-process" class="admin-panel" role="tabpanel" aria-label="Process steps management">
         <div class="panel-header">
-          <h2>Technologies / Stack</h2>
-          <button type="button" class="btn-add" data-add="technology">
+          <h2>Process Steps</h2>
+          <button type="button" class="btn-add" data-add="process">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            Add Technology
+            Add Step
           </button>
         </div>
         <div class="table-container">
           <table class="admin-table" role="grid">
             <thead>
               <tr>
-                <th scope="col">Name</th>
-                <th scope="col">Category</th>
+                <th scope="col">Division</th>
+                <th scope="col">Step #</th>
+                <th scope="col">Title</th>
+                <th scope="col">Description</th>
                 <th scope="col">Order</th>
                 <th scope="col">Status</th>
                 <th scope="col"><span class="visually-hidden">Actions</span></th>
               </tr>
             </thead>
-            <tbody id="technologies-tbody">
+            <tbody id="process-tbody">
               <!-- Populated by JS -->
             </tbody>
           </table>
@@ -275,6 +311,7 @@
             <thead>
               <tr>
                 <th scope="col">Question</th>
+                <th scope="col">Division</th>
                 <th scope="col">Order</th>
                 <th scope="col">Status</th>
                 <th scope="col"><span class="visually-hidden">Actions</span></th>
@@ -287,20 +324,48 @@
         </div>
       </section>
 
-      <!-- Process Panel -->
-      <section id="panel-process" class="admin-panel" role="tabpanel" aria-label="Process steps management">
+      <!-- Team Panel -->
+      <section id="panel-team" class="admin-panel" role="tabpanel" aria-label="Team management">
         <div class="panel-header">
-          <h2>Process Steps</h2>
-          <button type="button" class="btn-add" data-add="process">
+          <h2>Team Members</h2>
+          <button type="button" class="btn-add" data-add="team">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            Add Step
+            Add Team Member
           </button>
         </div>
         <div class="table-container">
           <table class="admin-table" role="grid">
             <thead>
               <tr>
-                <th scope="col">Step #</th>
+                <th scope="col">Name</th>
+                <th scope="col">Role</th>
+                <th scope="col">Photo</th>
+                <th scope="col">Specialties</th>
+                <th scope="col">Order</th>
+                <th scope="col">Status</th>
+                <th scope="col"><span class="visually-hidden">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody id="team-tbody">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Values Panel -->
+      <section id="panel-values" class="admin-panel" role="tabpanel" aria-label="Company values management">
+        <div class="panel-header">
+          <h2>Company Values</h2>
+          <button type="button" class="btn-add" data-add="value">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Add Value
+          </button>
+        </div>
+        <div class="table-container">
+          <table class="admin-table" role="grid">
+            <thead>
+              <tr>
                 <th scope="col">Title</th>
                 <th scope="col">Description</th>
                 <th scope="col">Order</th>
@@ -308,7 +373,7 @@
                 <th scope="col"><span class="visually-hidden">Actions</span></th>
               </tr>
             </thead>
-            <tbody id="process-tbody">
+            <tbody id="values-tbody">
               <!-- Populated by JS -->
             </tbody>
           </table>
@@ -334,12 +399,18 @@
             </div>
             <div class="form-row">
               <div class="form-group">
-                <label for="contact-location">Location</label>
-                <input type="text" id="contact-location" name="location" placeholder="Nairobi, Kenya" required>
+                <label for="contact-email">Email</label>
+                <input type="email" id="contact-email" name="email" placeholder="hello@gandtcore.com" required>
               </div>
               <div class="form-group">
                 <label for="contact-hours">Hours</label>
                 <input type="text" id="contact-hours" name="hours" placeholder="Mon–Sat, 8:00 AM – 6:00 PM (EAT)" required>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="contact-location">Location</label>
+                <input type="text" id="contact-location" name="location" placeholder="Nairobi, Kenya" required>
               </div>
             </div>
             <div class="form-group">
@@ -365,16 +436,30 @@
               <input type="text" id="setting-name" name="site_name" placeholder="G & T Core" required>
             </div>
             <div class="form-group">
-              <label for="setting-tagline">Tagline</label>
-              <input type="text" id="setting-tagline" name="tagline" placeholder="Custom Software Systems & Web Applications..." required>
+              <label for="setting-tagline">Parent Tagline</label>
+              <input type="text" id="setting-tagline" name="parent_tagline" placeholder="Technology. Innovation. Digital Solutions." required>
             </div>
             <div class="form-group">
               <label for="setting-hero-headline">Hero Headline</label>
-              <input type="text" id="setting-hero-headline" name="hero_headline" placeholder="Turn Your Final-Year Project..." required>
+              <input type="text" id="setting-hero-headline" name="hero_headline" placeholder="We design and develop intelligent digital solutions..." required>
             </div>
             <div class="form-group">
               <label for="setting-hero-sub">Hero Subheadline</label>
-              <textarea id="setting-hero-sub" name="hero_subheadline" rows="3" placeholder="We build web applications, databases..."></textarea>
+              <textarea id="setting-hero-sub" name="hero_subheadline" rows="3" placeholder="Our mission is to help businesses streamline operations..."></textarea>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="setting-meta-title">Meta Title</label>
+                <input type="text" id="setting-meta-title" name="meta_title" placeholder="G & T Core | Technology. Innovation. Digital Solutions.">
+              </div>
+              <div class="form-group">
+                <label for="setting-meta-description">Meta Description</label>
+                <input type="text" id="setting-meta-description" name="meta_description" placeholder="G&T Core provides custom software development, web applications, IT consultancy and technology education in Nairobi, Kenya.">
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="setting-og-image">Open Graph Image URL</label>
+              <input type="url" id="setting-og-image" name="og_image" placeholder="https://example.com/og-image.jpg">
             </div>
             <div class="modal-footer" style="padding: 20px 24px; border-top: 1px solid rgba(255,255,255,0.08); margin: 0 -24px -24px;">
               <button type="submit" class="btn btn-primary">Save Changes</button>
@@ -387,6 +472,81 @@
   </div>
 
   <!-- Modals -->
+  <!-- Division Modal -->
+  <div id="modal-division" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-division-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modal-division-title">Add Division</h3>
+        <button type="button" class="modal-close" aria-label="Close modal"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      </div>
+      <form id="form-division" class="modal-body">
+        <input type="hidden" name="id" id="division-id">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="division-name">Name *</label>
+            <input type="text" id="division-name" name="name" required placeholder="G&T Core Solutions">
+          </div>
+          <div class="form-group">
+            <label for="division-slug">Slug *</label>
+            <input type="text" id="division-slug" name="slug" required placeholder="solutions">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="division-color">Color (Hex) *</label>
+            <input type="color" id="division-color" name="color_hex" value="#10B981" required>
+          </div>
+          <div class="form-group">
+            <label for="division-order">Display Order</label>
+            <input type="number" id="division-order" name="display_order" value="0" min="0">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Features (one per line - shown in division cards)</label>
+          <textarea id="division-features" name="features" rows="5" placeholder="Custom Software Development
+Web Application Development
+Business Process Automation
+IT Consultancy & Strategy"></textarea>
+          <small>Each line becomes a separate feature item in division cards</small>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="division-hero-sub">Hero Subheadline (for homepage)</label>
+            <input type="text" id="division-hero-sub" name="hero_subheadline" placeholder="We design and develop intelligent digital solutions...">
+          </div>
+          <div class="form-group">
+            <label for="division-cta-primary">Primary CTA Text</label>
+            <input type="text" id="division-cta-primary" name="hero_cta_primary_text" placeholder="Explore Business Solutions">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="division-cta-primary-href">Primary CTA Href</label>
+            <input type="text" id="division-cta-primary-href" name="hero_cta_primary_href" placeholder="/solutions">
+          </div>
+          <div class="form-group">
+            <label for="division-cta-secondary">Secondary CTA Text</label>
+            <input type="text" id="division-cta-secondary" name="hero_cta_secondary_text" placeholder="View Our Work">
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="division-cta-secondary-href">Secondary CTA Href</label>
+          <input type="text" id="division-cta-secondary-href" name="hero_cta_secondary_href" placeholder="/portfolio">
+        </div>
+        <div class="form-group">
+          <div class="checkbox-group">
+            <input type="checkbox" id="division-active" name="is_active" checked>
+            <label for="division-active">Active (visible on site)</label>
+          </div>
+        </div>
+      </form>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal-division">Cancel</button>
+        <button type="submit" form="form-division" class="btn btn-primary">Save Division</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Service Modal -->
   <div id="modal-service" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-service-title">
     <div class="modal">
@@ -398,46 +558,71 @@
         <input type="hidden" name="id" id="service-id">
         <div class="form-row">
           <div class="form-group">
-            <label for="service-title">Title *</label>
-            <input type="text" id="service-title" name="title" required placeholder="Final-Year Project Mentorship">
-          </div>
-          <div class="form-group">
-            <label for="service-form-value">Form Value *</label>
-            <input type="text" id="service-form-value" name="form_value" required placeholder="Final-Year Project">
-          </div>
-        </div>
-        <div class="form-group">
-          <label for="service-desc">Description</label>
-          <textarea id="service-desc" name="description" rows="3" placeholder="Guidance on your PHP/Laravel and MySQL system..."></textarea>
-        </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label for="service-icon">Icon Name</label>
-            <input type="text" id="service-icon" name="icon_name" placeholder="graduation-cap" list="icon-suggestions">
-            <datalist id="icon-suggestions">
-              <option value="graduation-cap">
-              <option value="shopping-bag">
-              <option value="code">
-              <option value="database">
-              <option value="monitor">
-              <option value="server">
-              <option value="cpu">
-              <option value="globe">
-            </datalist>
+            <label for="service-division">Division *</label>
+            <select id="service-division" name="division_id" required>
+              <option value="">Select division...</option>
+            </select>
           </div>
           <div class="form-group">
             <label for="service-order">Display Order</label>
             <input type="number" id="service-order" name="display_order" value="0" min="0">
           </div>
         </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="service-title">Title *</label>
+            <input type="text" id="service-title" name="title" required placeholder="Custom Software Development">
+          </div>
+          <div class="form-group">
+            <label for="service-slug">Slug *</label>
+            <input type="text" id="service-slug" name="slug" required placeholder="custom-software">
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="service-desc">Short Description *</label>
+          <textarea id="service-desc" name="short_description" rows="3" required placeholder="We build tailored business applications..."></textarea>
+        </div>
+        <div class="form-group">
+          <label for="service-full-desc">Full Description</label>
+          <textarea id="service-full-desc" name="full_description" rows="5" placeholder="Detailed description for service detail page..."></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="service-icon">Icon Name (Lucide icon name)</label>
+            <input type="text" id="service-icon" name="icon_name" placeholder="code" list="icon-suggestions">
+            <datalist id="icon-suggestions">
+              <option value="code">
+              <option value="layout">
+              <option value="server">
+              <option value="database">
+              <option value="zap">
+              <option value="cpu">
+              <option value="monitor">
+              <option value="globe">
+              <option value="terminal">
+              <option value="git-branch">
+              <option value="shield">
+            </datalist>
+          </div>
+          <div class="form-group">
+            <label for="service-starting-price">Starting Price (KES)</label>
+            <input type="number" id="service-starting-price" name="starting_price" min="0" step="1000" placeholder="50000">
+          </div>
+        </div>
         <div class="form-group">
           <label>Features (one per line)</label>
-          <textarea id="service-features" name="features" rows="5" placeholder="Guidance on PHP/Laravel & MySQL systems
-SRS and UML diagram support
-Database design help
-Code reviews &amp; 1-on-1 walkthroughs
-Defense practice sessions"></textarea>
+          <textarea id="service-features" name="features" rows="5" placeholder="Full-stack development (React, Node, Python)
+Database design & optimization
+API development & integration
+Testing & deployment"></textarea>
           <small>Each line becomes a separate feature item</small>
+        </div>
+        <div class="form-group">
+          <label>Example Projects (one per line)</label>
+          <textarea id="service-examples" name="examples" rows="3" placeholder="ERP Systems
+SaaS Platforms
+Internal Tools"></textarea>
+          <small>Each line becomes a separate example tag</small>
         </div>
         <div class="form-group">
           <div class="checkbox-group">
@@ -464,21 +649,66 @@ Defense practice sessions"></textarea>
         <input type="hidden" name="id" id="project-id">
         <div class="form-row">
           <div class="form-group">
-            <label for="project-title">Title *</label>
-            <input type="text" id="project-title" name="title" required placeholder="Nairobi Commuters Railway Ticketing System">
+            <label for="project-division">Division *</label>
+            <select id="project-division" name="division_id" required>
+              <option value="">Select division...</option>
+            </select>
           </div>
+          <div class="form-group">
+            <label for="project-order">Display Order</label>
+            <input type="number" id="project-order" name="display_order" value="0" min="0">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="project-title">Title *</label>
+            <input type="text" id="project-title" name="title" required placeholder="Nairobi Railway Ticketing System">
+          </div>
+          <div class="form-group">
+            <label for="project-slug">Slug *</label>
+            <input type="text" id="project-slug" name="slug" required placeholder="railway-ticketing-system">
+          </div>
+        </div>
+        <div class="form-row">
           <div class="form-group">
             <label for="project-category">Category *</label>
             <select id="project-category" name="category" required>
-              <option value="student">Student Systems</option>
-              <option value="ecommerce">E-Commerce &amp; Web</option>
-              <option value="both">Both</option>
+              <option value="web-app">Web Application</option>
+              <option value="mobile-app">Mobile App</option>
+              <option value="ecommerce">E-Commerce</option>
+              <option value="automation">Automation</option>
+              <option value="api">API Integration</option>
+              <option value="database">Database Solution</option>
+              <option value="training">Training Program</option>
+              <option value="mentorship">Mentorship Project</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="project-status">Project Status *</label>
+            <select id="project-status" name="project_status" required>
+              <option value="completed">Completed</option>
+              <option value="in-progress">In Progress</option>
+              <option value="demo">Demo Project</option>
             </select>
           </div>
         </div>
         <div class="form-group">
-          <label for="project-desc">Description *</label>
-          <textarea id="project-desc" name="description" rows="3" required placeholder="Seat reservation, route scheduling, automated tickets, M-Pesa payments."></textarea>
+          <label for="project-short-desc">Short Description *</label>
+          <textarea id="project-short-desc" name="short_description" rows="2" required placeholder="Seat reservation, route scheduling, automated tickets, M-Pesa payments."></textarea>
+        </div>
+        <div class="form-group">
+          <label for="project-long-desc">Long Description</label>
+          <textarea id="project-long-desc" name="long_description" rows="5" placeholder="Detailed case study for portfolio detail page..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>Technology Stack (one per line)</label>
+          <textarea id="project-tech" name="technology_stack" rows="4" placeholder="React
+Node.js
+PostgreSQL
+Tailwind CSS
+Docker"></textarea>
+          <small>Each line becomes a separate technology tag</small>
         </div>
         <div class="form-group">
           <label>Tags</label>
@@ -489,8 +719,8 @@ Defense practice sessions"></textarea>
           <small>Press Enter to add tags. Click tag to remove.</small>
         </div>
         <div class="form-group">
-          <label for="project-svg">SVG Illustration (inline SVG code)</label>
-          <textarea id="project-svg" name="svg_illustration" rows="6" placeholder="&lt;svg viewBox=&quot;0 0 320 200&quot;&gt;...&lt;/svg&gt;"></textarea>
+          <label for="project-thumbnail">Thumbnail SVG (inline SVG code)</label>
+          <textarea id="project-thumbnail" name="thumbnail_svg" rows="6" placeholder="&lt;svg viewBox=&quot;0 0 320 200&quot;&gt;...&lt;/svg&gt;"></textarea>
           <div class="svg-preview" id="project-svg-preview" style="display: none;"></div>
           <small>Paste full inline SVG. Preview updates automatically.</small>
         </div>
@@ -500,13 +730,17 @@ Defense practice sessions"></textarea>
         </div>
         <div class="form-row">
           <div class="form-group">
-            <label for="project-order">Display Order</label>
-            <input type="number" id="project-order" name="display_order" value="0" min="0">
-          </div>
-          <div class="form-group">
-            <div class="checkbox-group">
-              <input type="checkbox" id="project-active" name="is_active" checked>
-              <label for="project-active">Active</label>
+            <label for="project-featured">
+              <div class="checkbox-group">
+                <input type="checkbox" id="project-featured" name="is_featured">
+                <label for="project-featured">Featured (show on homepage)</label>
+              </div>
+            </div>
+            <div class="form-group">
+              <div class="checkbox-group">
+                <input type="checkbox" id="project-active" name="is_active" checked>
+                <label for="project-active">Active</label>
+              </div>
             </div>
           </div>
         </div>
@@ -518,54 +752,55 @@ Defense practice sessions"></textarea>
     </div>
   </div>
 
-  <!-- Technology Modal -->
-  <div id="modal-technology" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-technology-title">
+  <!-- Process Step Modal -->
+  <div id="modal-process" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-process-title">
     <div class="modal">
       <div class="modal-header">
-        <h3 id="modal-technology-title">Add Technology</h3>
+        <h3 id="modal-process-title">Add Process Step</h3>
         <button type="button" class="modal-close" aria-label="Close modal"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
       </div>
-      <form id="form-technology" class="modal-body">
-        <input type="hidden" name="id" id="technology-id">
+      <form id="form-process" class="modal-body">
+        <input type="hidden" name="id" id="process-id">
         <div class="form-row">
           <div class="form-group">
-            <label for="tech-name">Name *</label>
-            <input type="text" id="tech-name" name="name" required placeholder="Laravel">
+            <label for="process-division">Division *</label>
+            <select id="process-division" name="division_id" required>
+              <option value="">Select division...</option>
+            </select>
           </div>
           <div class="form-group">
-            <label for="tech-category">Category *</label>
-            <select id="tech-category" name="category" required>
-              <option value="backend">Backend</option>
-              <option value="frontend">Frontend</option>
-              <option value="database">Database</option>
-              <option value="mobile">Mobile</option>
-              <option value="devops">DevOps</option>
-              <option value="api">API & Integrations</option>
-              <option value="other">Other</option>
-            </select>
+            <label for="process-order">Display Order</label>
+            <input type="number" id="process-order" name="display_order" value="0" min="0">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="process-step">Step Number *</label>
+            <input type="number" id="process-step" name="step_number" required min="1" value="1">
           </div>
         </div>
         <div class="form-group">
-          <label for="tech-icon">Icon SVG (optional)</label>
-          <textarea id="tech-icon" name="icon_svg" rows="3" placeholder="&lt;svg viewBox=&quot;0 0 24 24&quot;&gt;...&lt;/svg&gt;"></textarea>
-          <small>Inline SVG icon. Leave empty for default.</small>
+          <label for="process-title">Title *</label>
+          <input type="text" id="process-title" name="title" required placeholder="Share Your Topic or Brief">
         </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label for="tech-order">Display Order</label>
-            <input type="number" id="tech-order" name="display_order" value="0" min="0">
-          </div>
-          <div class="form-group">
-            <div class="checkbox-group">
-              <input type="checkbox" id="tech-active" name="is_active" checked>
-              <label for="tech-active">Active</label>
-            </div>
+        <div class="form-group">
+          <label for="process-desc">Description *</label>
+          <textarea id="process-desc" name="description" rows="4" required placeholder="Send your project title, proposal, or business goals..."></textarea>
+        </div>
+        <div class="form-group">
+          <label for="process-icon">Icon Name (Lucide)</label>
+          <input type="text" id="process-icon" name="icon_name" placeholder="send" list="icon-suggestions">
+        </div>
+        <div class="form-group">
+          <div class="checkbox-group">
+            <input type="checkbox" id="process-active" name="is_active" checked>
+            <label for="process-active">Active</label>
           </div>
         </div>
       </form>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-dismiss="modal-technology">Cancel</button>
-        <button type="submit" form="form-technology" class="btn btn-primary">Save Technology</button>
+        <button type="button" class="btn btn-secondary" data-dismiss="modal-process">Cancel</button>
+        <button type="submit" form="form-process" class="btn btn-primary">Save Step</button>
       </div>
     </div>
   </div>
@@ -579,24 +814,30 @@ Defense practice sessions"></textarea>
       </div>
       <form id="form-faq" class="modal-body">
         <input type="hidden" name="id" id="faq-id">
-        <div class="form-group">
-          <label for="faq-question">Question *</label>
-          <input type="text" id="faq-question" name="question" required placeholder="How much does it cost?">
-        </div>
-        <div class="form-group">
-          <label for="faq-answer">Answer *</label>
-          <textarea id="faq-answer" name="answer" rows="4" required placeholder="It depends on features and deadline..."></textarea>
-        </div>
         <div class="form-row">
+          <div class="form-group">
+            <label for="faq-division">Division *</label>
+            <select id="faq-division" name="division_id" required>
+              <option value="">Select division...</option>
+            </select>
+          </div>
           <div class="form-group">
             <label for="faq-order">Display Order</label>
             <input type="number" id="faq-order" name="display_order" value="0" min="0">
           </div>
-          <div class="form-group">
-            <div class="checkbox-group">
-              <input type="checkbox" id="faq-active" name="is_active" checked>
-              <label for="faq-active">Active</label>
-            </div>
+        </div>
+        <div class="form-group">
+          <label for="faq-question">Question *</label>
+          <input type="text" id="faq-question" name="question" required placeholder="How much does a custom system cost?">
+        </div>
+        <div class="form-group">
+          <label for="faq-answer">Answer *</label>
+          <textarea id="faq-answer" name="answer" rows="4" required placeholder="It depends on features, complexity, and timeline..."></textarea>
+        </div>
+        <div class="form-group">
+          <div class="checkbox-group">
+            <input type="checkbox" id="faq-active" name="is_active" checked>
+            <label for="faq-active">Active</label>
           </div>
         </div>
       </form>
@@ -607,43 +848,110 @@ Defense practice sessions"></textarea>
     </div>
   </div>
 
-  <!-- Process Modal -->
-  <div id="modal-process" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-process-title">
+  <!-- Team Member Modal -->
+  <div id="modal-team" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-team-title">
     <div class="modal">
       <div class="modal-header">
-        <h3 id="modal-process-title">Add Process Step</h3>
+        <h3 id="modal-team-title">Add Team Member</h3>
         <button type="button" class="modal-close" aria-label="Close modal"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
       </div>
-      <form id="form-process" class="modal-body">
-        <input type="hidden" name="id" id="process-id">
+      <form id="form-team" class="modal-body">
+        <input type="hidden" name="id" id="team-id">
         <div class="form-row">
           <div class="form-group">
-            <label for="process-step">Step Number *</label>
-            <input type="number" id="process-step" name="step_number" required min="1" value="1">
+            <label for="team-name">Name *</label>
+            <input type="text" id="team-name" name="name" required placeholder="Gordon Ogolo">
           </div>
           <div class="form-group">
-            <label for="process-order">Display Order</label>
-            <input type="number" id="process-order" name="display_order" value="0" min="0">
+            <label for="team-role">Role *</label>
+            <input type="text" id="team-role" name="role" required placeholder="Founder & Lead Developer">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="team-photo">Photo URL</label>
+            <input type="url" id="team-photo" name="photo_url" placeholder="https://example.com/photo.jpg">
+          </div>
+          <div class="form-group">
+            <label for="team-order">Display Order</label>
+            <input type="number" id="team-order" name="display_order" value="0" min="0">
           </div>
         </div>
         <div class="form-group">
-          <label for="process-title">Title *</label>
-          <input type="text" id="process-title" name="title" required placeholder="Share Your Topic or Brief">
+          <label for="team-bio">Bio</label>
+          <textarea id="team-bio" name="bio" rows="4" placeholder="Full-stack developer with 8+ years experience..."></textarea>
         </div>
         <div class="form-group">
-          <label for="process-desc">Description *</label>
-          <textarea id="process-desc" name="description" rows="4" required placeholder="Send your project title, proposal, or business goals..."></textarea>
+          <label>Specialties (one per line)</label>
+          <textarea id="team-specialties" name="specialties" rows="3" placeholder="React, Node.js, TypeScript
+System Architecture
+Database Design
+Technical Mentorship"></textarea>
+          <small>Each line becomes a separate specialty</small>
+        </div>
+        <div class="form-group">
+          <label for="team-linkedin">LinkedIn URL</label>
+          <input type="url" id="team-linkedin" name="linkedin_url" placeholder="https://linkedin.com/in/username">
+        </div>
+        <div class="form-group">
+          <label for="team-github">GitHub URL</label>
+          <input type="url" id="team-github" name="github_url" placeholder="https://github.com/username">
+        </div>
+        <div class="form-group">
+          <label for="team-twitter">Twitter/X URL</label>
+          <input type="url" id="team-twitter" name="twitter_url" placeholder="https://x.com/username">
         </div>
         <div class="form-group">
           <div class="checkbox-group">
-            <input type="checkbox" id="process-active" name="is_active" checked>
-            <label for="process-active">Active</label>
+            <input type="checkbox" id="team-active" name="is_active" checked>
+            <label for="team-active">Active</label>
           </div>
         </div>
       </form>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-dismiss="modal-process">Cancel</button>
-        <button type="submit" form="form-process" class="btn btn-primary">Save Step</button>
+        <button type="button" class="btn btn-secondary" data-dismiss="modal-team">Cancel</button>
+        <button type="submit" form="form-team" class="btn btn-primary">Save Team Member</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Company Value Modal -->
+  <div id="modal-value" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-value-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modal-value-title">Add Company Value</h3>
+        <button type="button" class="modal-close" aria-label="Close modal"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      </div>
+      <form id="form-value" class="modal-body">
+        <input type="hidden" name="id" id="value-id">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="value-title">Title *</label>
+            <input type="text" id="value-title" name="title" required placeholder="Quality First">
+          </div>
+          <div class="form-group">
+            <label for="value-order">Display Order</label>
+            <input type="number" id="value-order" name="display_order" value="0" min="0">
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="value-desc">Description *</label>
+          <textarea id="value-desc" name="description" rows="4" required placeholder="We never compromise on code quality, testing, or user experience. Every line of code is reviewed and tested."></textarea>
+        </div>
+        <div class="form-group">
+          <label for="value-icon">Icon Name (Lucide)</label>
+          <input type="text" id="value-icon" name="icon_name" placeholder="award" list="icon-suggestions">
+        </div>
+        <div class="form-group">
+          <div class="checkbox-group">
+            <input type="checkbox" id="value-active" name="is_active" checked>
+            <label for="value-active">Active</label>
+          </div>
+        </div>
+      </form>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal-value">Cancel</button>
+        <button type="submit" form="form-value" class="btn btn-primary">Save Value</button>
       </div>
     </div>
   </div>

@@ -1,31 +1,14 @@
 -- ========================================
 -- SUPABASE SCHEMA FOR G & T CORE
+-- Two-Division Structure: Solutions + Academy
 -- Run this in Supabase SQL Editor
 -- ========================================
 
--- Enable UUID extension
-CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
+CREATE EXTENSION IF NOT EXISTS "pgcrypto";
 
 -- ========================================
--- SERVICES TABLE
+-- HELPER FUNCTION: updated_at trigger
 -- ========================================
-CREATE TABLE services (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-  title TEXT NOT NULL,
-  description TEXT,
-  features TEXT[] NOT NULL DEFAULT '{}',
-  icon_name TEXT, -- matches SVG icon identifier
-  form_value TEXT NOT NULL, -- value for contact form select
-  display_order INT NOT NULL DEFAULT 0,
-  is_active BOOLEAN NOT NULL DEFAULT TRUE,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-
--- Index for ordering
-CREATE INDEX idx_services_order ON services(display_order);
-
--- Trigger for updated_at
 CREATE OR REPLACE FUNCTION update_updated_at_column()
 RETURNS TRIGGER AS $$
 BEGIN
@@ -34,39 +17,132 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
-CREATE TRIGGER update_services_updated_at
-  BEFORE UPDATE ON services
-  FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
-
 -- ========================================
--- PORTFOLIO PROJECTS TABLE
+-- DIVISIONS
 -- ========================================
-CREATE TABLE projects (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-  title TEXT NOT NULL,
+CREATE TABLE divisions (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  slug TEXT NOT NULL UNIQUE,
+  name TEXT NOT NULL,
+  tagline TEXT NOT NULL,
   description TEXT NOT NULL,
-  category TEXT NOT NULL CHECK (category IN ('student', 'ecommerce', 'both')),
-  tags TEXT[] NOT NULL DEFAULT '{}',
-  svg_illustration TEXT, -- inline SVG content
-  demo_message TEXT, -- custom WhatsApp demo message
+  hero_headline TEXT NOT NULL,
+  hero_subheadline TEXT NOT NULL,
+  hero_cta_primary_text TEXT NOT NULL,
+  hero_cta_primary_href TEXT NOT NULL,
+  hero_cta_secondary_text TEXT,
+  hero_cta_secondary_href TEXT,
+  hero_visual_svg TEXT,
+  color_hex TEXT NOT NULL DEFAULT '#10B981',
+  accent_color TEXT NOT NULL DEFAULT '#10B981',
   display_order INT NOT NULL DEFAULT 0,
   is_active BOOLEAN NOT NULL DEFAULT TRUE,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE INDEX idx_projects_category ON projects(category);
-CREATE INDEX idx_projects_order ON projects(display_order);
+CREATE INDEX idx_divisions_order ON divisions(display_order);
+CREATE TRIGGER update_divisions_updated_at
+  BEFORE UPDATE ON divisions
+  FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
+-- ========================================
+-- SERVICES
+-- ========================================
+CREATE TABLE services (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  division_id UUID NOT NULL REFERENCES divisions(id) ON DELETE CASCADE,
+  slug TEXT NOT NULL,
+  title TEXT NOT NULL,
+  short_description TEXT NOT NULL,
+  full_description TEXT NOT NULL,
+  benefits TEXT[] NOT NULL DEFAULT '{}',
+  examples TEXT[] NOT NULL DEFAULT '{}',
+  icon_name TEXT,
+  icon_svg TEXT,
+  features TEXT[] NOT NULL DEFAULT '{}',
+  starting_price INTEGER,
+  display_order INT NOT NULL DEFAULT 0,
+  is_active BOOLEAN NOT NULL DEFAULT TRUE,
+  is_featured BOOLEAN NOT NULL DEFAULT FALSE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX idx_services_division ON services(division_id);
+CREATE INDEX idx_services_order ON services(display_order);
+CREATE INDEX idx_services_slug ON services(slug);
+CREATE TRIGGER update_services_updated_at
+  BEFORE UPDATE ON services
+  FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+-- ========================================
+-- PROJECTS
+-- ========================================
+CREATE TABLE projects (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  division_id UUID NOT NULL REFERENCES divisions(id) ON DELETE CASCADE,
+  slug TEXT NOT NULL,
+  title TEXT NOT NULL,
+  category TEXT NOT NULL,
+  short_description TEXT NOT NULL,
+  full_description TEXT NOT NULL,
+  business_problem TEXT,
+  solution TEXT,
+  technology_stack TEXT[] NOT NULL DEFAULT '{}',
+  key_features TEXT[] NOT NULL DEFAULT '{}',
+  screenshots TEXT[] NOT NULL DEFAULT '{}',
+  thumbnail_svg TEXT,
+  project_status TEXT NOT NULL DEFAULT 'completed',
+  client_type TEXT,
+  project_url TEXT,
+  github_url TEXT,
+  demo_message TEXT,
+  display_order INT NOT NULL DEFAULT 0,
+  is_active BOOLEAN NOT NULL DEFAULT TRUE,
+  is_featured BOOLEAN NOT NULL DEFAULT FALSE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX idx_projects_division ON projects(division_id);
+CREATE INDEX idx_projects_category ON projects(category);
+CREATE INDEX idx_projects_slug ON projects(slug);
+CREATE INDEX idx_projects_order ON projects(display_order);
 CREATE TRIGGER update_projects_updated_at
   BEFORE UPDATE ON projects
   FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- ========================================
--- FAQ TABLE
+-- PROCESS STEPS
+-- ========================================
+CREATE TABLE process_steps (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  division_id UUID NOT NULL REFERENCES divisions(id) ON DELETE CASCADE,
+  step_number INT NOT NULL,
+  title TEXT NOT NULL,
+  description TEXT NOT NULL,
+  details TEXT[] NOT NULL DEFAULT '{}',
+  icon_name TEXT,
+  icon_svg TEXT,
+  display_order INT NOT NULL DEFAULT 0,
+  is_active BOOLEAN NOT NULL DEFAULT TRUE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX idx_process_division ON process_steps(division_id);
+CREATE INDEX idx_process_order ON process_steps(display_order);
+CREATE TRIGGER update_process_updated_at
+  BEFORE UPDATE ON process_steps
+  FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+-- ========================================
+-- FAQS (NULL division = general)
 -- ========================================
 CREATE TABLE faqs (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  division_id UUID REFERENCES divisions(id) ON DELETE CASCADE,
   question TEXT NOT NULL,
   answer TEXT NOT NULL,
   display_order INT NOT NULL DEFAULT 0,
@@ -75,73 +151,86 @@ CREATE TABLE faqs (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+CREATE INDEX idx_faqs_division ON faqs(division_id);
 CREATE INDEX idx_faqs_order ON faqs(display_order);
-
 CREATE TRIGGER update_faqs_updated_at
   BEFORE UPDATE ON faqs
   FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- ========================================
--- PROCESS STEPS TABLE
+-- TEAM MEMBERS
 -- ========================================
-CREATE TABLE process_steps (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-  step_number INT NOT NULL,
-  title TEXT NOT NULL,
-  description TEXT NOT NULL,
+CREATE TABLE team_members (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  name TEXT NOT NULL,
+  role TEXT NOT NULL,
+  bio TEXT,
+  photo_url TEXT,
+  linkedin_url TEXT,
+  github_url TEXT,
+  twitter_url TEXT,
+  specialties TEXT[] NOT NULL DEFAULT '{}',
   display_order INT NOT NULL DEFAULT 0,
   is_active BOOLEAN NOT NULL DEFAULT TRUE,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE INDEX idx_process_order ON process_steps(display_order);
-
-CREATE TRIGGER update_process_updated_at
-  BEFORE UPDATE ON process_steps
+CREATE INDEX idx_team_order ON team_members(display_order);
+CREATE TRIGGER update_team_updated_at
+  BEFORE UPDATE ON team_members
   FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- ========================================
--- CONTACT INFO TABLE
+-- COMPANY VALUES
 -- ========================================
-CREATE TABLE contact_info (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-  whatsapp_number TEXT NOT NULL DEFAULT '+254794843896',
-  call_number TEXT NOT NULL DEFAULT '+254734994754',
-  location TEXT NOT NULL DEFAULT 'Nairobi, Kenya',
-  hours TEXT NOT NULL DEFAULT 'Mon–Sat, 8:00 AM – 6:00 PM (EAT)',
-  whatsapp_default_message TEXT NOT NULL DEFAULT 'Hi G & T Core, I\'d like to inquire about building a system or website.',
+CREATE TABLE company_values (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  title TEXT NOT NULL,
+  description TEXT NOT NULL,
+  icon_name TEXT,
+  icon_svg TEXT,
+  display_order INT NOT NULL DEFAULT 0,
+  is_active BOOLEAN NOT NULL DEFAULT TRUE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- Single row constraint
-CREATE OR REPLACE FUNCTION enforce_single_contact_row()
-RETURNS TRIGGER AS $$
-BEGIN
-  IF (SELECT COUNT(*) FROM contact_info) > 1 THEN
-    RAISE EXCEPTION 'Only one contact_info row allowed';
-  END IF;
-  RETURN NEW;
-END;
-$$ LANGUAGE plpgsql;
+CREATE INDEX idx_values_order ON company_values(display_order);
+CREATE TRIGGER update_values_updated_at
+  BEFORE UPDATE ON company_values
+  FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
-CREATE TRIGGER enforce_single_contact_row_trigger
-  BEFORE INSERT ON contact_info
-  FOR EACH ROW EXECUTE FUNCTION enforce_single_contact_row();
+-- ========================================
+-- CONTACT INFO (single row)
+-- ========================================
+CREATE TABLE contact_info (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  whatsapp_number TEXT NOT NULL DEFAULT '+254794843896',
+  call_number TEXT NOT NULL DEFAULT '+254734994754',
+  email TEXT NOT NULL DEFAULT 'hello@gandtcore.com',
+  location TEXT NOT NULL DEFAULT 'Nairobi, Kenya',
+  hours TEXT NOT NULL DEFAULT 'Mon–Sat, 8:00 AM – 6:00 PM (EAT)',
+  whatsapp_default_message TEXT NOT NULL DEFAULT 'Hi G & T Core, I''d like to inquire about your services.',
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
 
 CREATE TRIGGER update_contact_updated_at
   BEFORE UPDATE ON contact_info
   FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- ========================================
--- SITE SETTINGS TABLE
+-- SITE SETTINGS (single row)
 -- ========================================
 CREATE TABLE site_settings (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   site_name TEXT NOT NULL DEFAULT 'G & T Core',
-  tagline TEXT NOT NULL DEFAULT 'Custom Software Systems, Web Applications & IT Support for Final-Year Projects & Growing Businesses',
-  hero_headline TEXT NOT NULL DEFAULT 'Turn Your Final-Year Project or Business Idea Into a Working System.',
-  hero_subheadline TEXT NOT NULL DEFAULT 'We build web applications, databases, M-Pesa platforms, and provide IT support for businesses, and mentor final-year students from proposal to defense.',
+  parent_tagline TEXT NOT NULL DEFAULT 'Technology. Innovation. Digital Solutions.',
+  hero_headline TEXT,
+  hero_subheadline TEXT,
+  meta_title TEXT,
+  meta_description TEXT NOT NULL DEFAULT 'G&T Core provides custom software development, web applications, IT consultancy and technology education in Nairobi, Kenya.',
+  og_image_url TEXT,
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
@@ -150,231 +239,488 @@ CREATE TRIGGER update_settings_updated_at
   FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- ========================================
--- TECHNOLOGIES TABLE (for "What We Use" section)
+-- INQUIRY SUBMISSIONS
 -- ========================================
-CREATE TABLE technologies (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-  name TEXT NOT NULL,
-  category TEXT NOT NULL CHECK (category IN ('backend', 'frontend', 'database', 'mobile', 'devops', 'api', 'other')),
-  icon_svg TEXT, -- inline SVG or icon identifier
-  display_order INT NOT NULL DEFAULT 0,
-  is_active BOOLEAN NOT NULL DEFAULT TRUE,
+CREATE TABLE inquiry_submissions (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  division_slug TEXT NOT NULL,
+  form_type TEXT NOT NULL,
+  full_name TEXT NOT NULL,
+  company_organization TEXT,
+  email TEXT NOT NULL,
+  phone TEXT NOT NULL,
+  service_required TEXT,
+  project_description TEXT,
+  estimated_budget TEXT,
+  preferred_contact TEXT,
+  area_of_interest TEXT,
+  current_skill_level TEXT,
+  mentorship_type TEXT,
+  additional_info TEXT,
+  status TEXT NOT NULL DEFAULT 'new',
+  source_page TEXT,
+  user_agent TEXT,
+  ip_hash TEXT,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE INDEX idx_tech_category ON technologies(category);
-CREATE INDEX idx_tech_order ON technologies(display_order);
-
-CREATE TRIGGER update_tech_updated_at
-  BEFORE UPDATE ON technologies
+CREATE INDEX idx_inquiries_division ON inquiry_submissions(division_slug);
+CREATE INDEX idx_inquiries_status ON inquiry_submissions(status);
+CREATE INDEX idx_inquiries_created ON inquiry_submissions(created_at DESC);
+CREATE TRIGGER update_inquiries_updated_at
+  BEFORE UPDATE ON inquiry_submissions
   FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- ========================================
 -- ROW LEVEL SECURITY (RLS)
 -- ========================================
-
--- Enable RLS on all tables
+ALTER TABLE divisions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE services ENABLE ROW LEVEL SECURITY;
 ALTER TABLE projects ENABLE ROW LEVEL SECURITY;
-ALTER TABLE faqs ENABLE ROW LEVEL SECURITY;
 ALTER TABLE process_steps ENABLE ROW LEVEL SECURITY;
+ALTER TABLE faqs ENABLE ROW LEVEL SECURITY;
+ALTER TABLE team_members ENABLE ROW LEVEL SECURITY;
+ALTER TABLE company_values ENABLE ROW LEVEL SECURITY;
 ALTER TABLE contact_info ENABLE ROW LEVEL SECURITY;
 ALTER TABLE site_settings ENABLE ROW LEVEL SECURITY;
-ALTER TABLE technologies ENABLE ROW LEVEL SECURITY;
+ALTER TABLE inquiry_submissions ENABLE ROW LEVEL SECURITY;
 
--- Public read access for all content tables
+-- Public read (active only)
+CREATE POLICY "Public read divisions" ON divisions FOR SELECT USING (is_active = TRUE);
 CREATE POLICY "Public read services" ON services FOR SELECT USING (is_active = TRUE);
 CREATE POLICY "Public read projects" ON projects FOR SELECT USING (is_active = TRUE);
-CREATE POLICY "Public read faqs" ON faqs FOR SELECT USING (is_active = TRUE);
 CREATE POLICY "Public read process_steps" ON process_steps FOR SELECT USING (is_active = TRUE);
+CREATE POLICY "Public read faqs" ON faqs FOR SELECT USING (is_active = TRUE);
+CREATE POLICY "Public read team_members" ON team_members FOR SELECT USING (is_active = TRUE);
+CREATE POLICY "Public read company_values" ON company_values FOR SELECT USING (is_active = TRUE);
 CREATE POLICY "Public read contact_info" ON contact_info FOR SELECT USING (TRUE);
 CREATE POLICY "Public read site_settings" ON site_settings FOR SELECT USING (TRUE);
-CREATE POLICY "Public read technologies" ON technologies FOR SELECT USING (is_active = TRUE);
 
--- Admin full access (requires auth.uid() with admin role)
--- Assumes you set a custom claim 'role' = 'admin' in Supabase Auth
+-- Public insert for inquiries
+CREATE POLICY "Public insert inquiries" ON inquiry_submissions FOR INSERT WITH CHECK (TRUE);
+
+-- Admin full access (app_metadata role = 'admin')
+CREATE POLICY "Admin all divisions" ON divisions FOR ALL USING (
+  auth.jwt() -> 'app_metadata' ->> 'role' = 'admin'
+);
 CREATE POLICY "Admin all services" ON services FOR ALL USING (
-  (SELECT auth.jwt() ->> 'role') = 'admin'
+  auth.jwt() -> 'app_metadata' ->> 'role' = 'admin'
 );
 CREATE POLICY "Admin all projects" ON projects FOR ALL USING (
-  (SELECT auth.jwt() ->> 'role') = 'admin'
-);
-CREATE POLICY "Admin all faqs" ON faqs FOR ALL USING (
-  (SELECT auth.jwt() ->> 'role') = 'admin'
+  auth.jwt() -> 'app_metadata' ->> 'role' = 'admin'
 );
 CREATE POLICY "Admin all process_steps" ON process_steps FOR ALL USING (
-  (SELECT auth.jwt() ->> 'role') = 'admin'
+  auth.jwt() -> 'app_metadata' ->> 'role' = 'admin'
+);
+CREATE POLICY "Admin all faqs" ON faqs FOR ALL USING (
+  auth.jwt() -> 'app_metadata' ->> 'role' = 'admin'
+);
+CREATE POLICY "Admin all team_members" ON team_members FOR ALL USING (
+  auth.jwt() -> 'app_metadata' ->> 'role' = 'admin'
+);
+CREATE POLICY "Admin all company_values" ON company_values FOR ALL USING (
+  auth.jwt() -> 'app_metadata' ->> 'role' = 'admin'
 );
 CREATE POLICY "Admin all contact_info" ON contact_info FOR ALL USING (
-  (SELECT auth.jwt() ->> 'role') = 'admin'
+  auth.jwt() -> 'app_metadata' ->> 'role' = 'admin'
 );
 CREATE POLICY "Admin all site_settings" ON site_settings FOR ALL USING (
-  (SELECT auth.jwt() ->> 'role') = 'admin'
+  auth.jwt() -> 'app_metadata' ->> 'role' = 'admin'
 );
-CREATE POLICY "Admin all technologies" ON technologies FOR ALL USING (
-  (SELECT auth.jwt() ->> 'role') = 'admin'
+CREATE POLICY "Admin all inquiries" ON inquiry_submissions FOR ALL USING (
+  auth.jwt() -> 'app_metadata' ->> 'role' = 'admin'
 );
 
 -- ========================================
--- INITIAL DATA
+-- GRANTS
+-- ========================================
+GRANT SELECT ON divisions, services, projects, process_steps, faqs, team_members, company_values, contact_info, site_settings TO anon, authenticated;
+GRANT INSERT ON inquiry_submissions TO anon, authenticated;
+GRANT INSERT, UPDATE, DELETE ON divisions, services, projects, process_steps, faqs, team_members, company_values, contact_info, site_settings TO authenticated;
+GRANT SELECT, UPDATE, DELETE ON inquiry_submissions TO authenticated;
+GRANT ALL ON ALL TABLES IN SCHEMA public TO service_role;
+
+-- ========================================
+-- INITIAL DATA (idempotent - safe to re-run)
 -- ========================================
 
 -- Site Settings
-INSERT INTO site_settings (site_name, tagline, hero_headline, hero_subheadline) VALUES
-('G & T Core', 'Custom Software Systems, Web Applications & IT Support for Final-Year Projects & Growing Businesses',
- 'Turn Your Final-Year Project or Business Idea Into a Working System.',
- 'We build web applications, databases, M-Pesa platforms, and provide IT support for businesses, and mentor final-year students from proposal to defense.');
+INSERT INTO site_settings (site_name, parent_tagline, hero_headline, hero_subheadline, meta_title, meta_description)
+SELECT 'G & T Core', 'Technology. Innovation. Digital Solutions.',
+       'We design and develop intelligent digital solutions that help businesses streamline operations, improve efficiency and grow with confidence.',
+       'From custom software and web applications to business automation and IT consultancy, we help organizations use technology to solve real operational challenges.',
+       'G & T Core | Technology. Innovation. Digital Solutions.',
+       'G&T Core provides custom software development, web applications, IT consultancy and technology education in Nairobi, Kenya. We deliver smart technology solutions for modern businesses and practical technology learning for aspiring developers.'
+WHERE NOT EXISTS (SELECT 1 FROM site_settings);
 
 -- Contact Info
-INSERT INTO contact_info (whatsapp_number, call_number, location, hours, whatsapp_default_message) VALUES
-('+254794843896', '+254734994754', 'Nairobi, Kenya', 'Mon–Sat, 8:00 AM – 6:00 PM (EAT)', 'Hi G & T Core, I''d like to inquire about building a system or website.');
+INSERT INTO contact_info (whatsapp_number, call_number, email, location, hours, whatsapp_default_message)
+SELECT '+254794843896', '+254734994754', 'hello@gandtcore.com', 'Nairobi, Kenya', 'Mon–Sat, 8:00 AM – 6:00 PM (EAT)', 'Hi G & T Core, I''d like to inquire about your services.'
+WHERE NOT EXISTS (SELECT 1 FROM contact_info);
 
--- Services (5 services including separate IT Support)
-INSERT INTO services (title, description, features, icon_name, form_value, display_order) VALUES
-('Final-Year Project Mentorship', 'Guidance on your PHP/Laravel, Python/Django, Node.js, or Java Spring Boot system. SRS and UML support, database design help, code reviews, 1-on-1 walkthroughs and defense practice.',
- ARRAY['Guidance on PHP/Laravel, Python/Django, Node.js, Java Spring Boot', 'SRS and UML diagram support', 'Database design & ER diagrams', 'Code reviews & 1-on-1 walkthroughs', 'Defense practice sessions', 'Git & deployment guidance'],
- 'graduation-cap', 'Final-Year Project', 1),
+-- Divisions
+INSERT INTO divisions (slug, name, tagline, description, hero_headline, hero_subheadline, hero_cta_primary_text, hero_cta_primary_href, hero_cta_secondary_text, hero_cta_secondary_href, color_hex, accent_color, display_order)
+SELECT 'solutions', 'G&T Core Solutions', 'Smart Technology Solutions for Modern Businesses.',
+       'Professional software development and IT solutions for businesses, startups and organizations. We build custom software, web applications, and business automation systems that solve real operational challenges.',
+       'Digital Solutions Built Around Your Business.',
+       'From custom software and web applications to business automation and IT consultancy, we help organizations use technology to solve real operational challenges.',
+       'Discuss Your Project', '/contact?division=solutions',
+       'Explore Our Portfolio', '/portfolio?division=solutions',
+       '#10B981', '#10B981', 1
+WHERE NOT EXISTS (SELECT 1 FROM divisions WHERE slug = 'solutions');
 
-('Business & E-Commerce Websites', 'Company sites, booking platforms and online stores with M-Pesa STK Push, admin dashboards, and modern tech stacks.',
- ARRAY['Company sites & booking platforms', 'Online stores with M-Pesa STK Push', 'Admin dashboards & analytics', 'Mobile-responsive design', 'SEO-ready structure', 'Multi-vendor marketplace support'],
- 'shopping-bag', 'Business Website', 2),
+INSERT INTO divisions (slug, name, tagline, description, hero_headline, hero_subheadline, hero_cta_primary_text, hero_cta_primary_href, hero_cta_secondary_text, hero_cta_secondary_href, color_hex, accent_color, display_order)
+SELECT 'academy', 'G&T Core Academy', 'Learn. Build. Innovate.',
+       'Practical technology learning, programming mentorship and technical guidance for students and aspiring developers. We help you build real skills through hands-on projects and expert mentorship.',
+       'Build Your Future in Technology.',
+       'Develop practical programming and software development skills through structured mentorship, hands-on learning and technical guidance.',
+       'Start Learning', '/contact?division=academy',
+       'View Courses', '/academy#courses',
+       '#3B82F6', '#3B82F6', 2
+WHERE NOT EXISTS (SELECT 1 FROM divisions WHERE slug = 'academy');
 
-('Custom Web Applications', 'Tailored business systems: ERPs, CRMs, inventory, HR, POS, and workflow automation.',
- ARRAY['Custom ERP/CRM development', 'Inventory & POS systems', 'HR & payroll platforms', 'Workflow automation', 'Role-based access control', 'Real-time notifications'],
- 'code', 'Custom System', 3),
+-- ========================================
+-- Services: Solutions
+-- ========================================
+INSERT INTO services (division_id, slug, title, short_description, full_description, benefits, examples, icon_name, features, display_order, is_featured)
+SELECT d.id, 'custom-software', 'Custom Software Development',
+       'Build software tailored to your business workflows and operational requirements.',
+       'We develop custom software solutions designed specifically for your business processes. From requirement analysis to deployment, we create applications that fit your exact needs — not generic off-the-shelf products that force you to change how you work.',
+       ARRAY['Fits your exact business processes', 'Scalable as you grow', 'Full ownership of code and IP', 'Integration with existing systems', 'Competitive advantage through uniqueness'],
+       ARRAY['Inventory management systems', 'School management systems', 'Hospital and clinic management systems', 'Customer management systems (CRM)', 'Business management platforms', 'Enterprise workflow systems', 'Point of sale (POS) systems', 'HR and payroll platforms'],
+       'code',
+       ARRAY['Requirements analysis and system design', 'Agile development with regular demos', 'Database design and optimization', 'API development and integrations', 'User acceptance testing', 'Deployment and go-live support', 'Documentation and knowledge transfer', 'Post-launch maintenance'],
+       1, TRUE
+FROM divisions d WHERE d.slug = 'solutions'
+AND NOT EXISTS (SELECT 1 FROM services WHERE slug = 'custom-software' AND division_id = d.id);
 
-('Database Design & API Development', 'PostgreSQL, MySQL, MongoDB architecture, REST/GraphQL APIs, optimization, and integration.',
- ARRAY['PostgreSQL / MySQL / MongoDB architecture', 'REST & GraphQL API development', 'Database optimization & indexing', 'Data migration & ETL', 'API documentation (Swagger/OpenAPI)', 'Third-party API integration'],
- 'database', 'Database & API', 4),
+INSERT INTO services (division_id, slug, title, short_description, full_description, benefits, examples, icon_name, features, display_order, is_featured)
+SELECT d.id, 'web-development', 'Web Development',
+       'Professional, responsive websites designed to establish your online presence and generate business opportunities.',
+       'We create modern, performant websites that represent your brand professionally and convert visitors into customers. Every site is built mobile-first, SEO-ready, and optimized for speed.',
+       ARRAY['Mobile-first responsive design', 'SEO-optimized from the ground up', 'Fast loading speeds', 'Easy content management', 'Analytics and tracking ready', 'Secure and maintained'],
+       ARRAY['Corporate websites', 'Business websites', 'E-commerce platforms', 'Landing pages for campaigns', 'Portfolio websites', 'Booking and appointment websites', 'Multi-language websites', 'Progressive Web Apps (PWA)'],
+       'globe',
+       ARRAY['Custom design (no templates)', 'CMS integration (WordPress, headless)', 'E-commerce functionality', 'Performance optimization', 'Accessibility compliance (WCAG)', 'SSL and security hardening', 'Ongoing maintenance plans', 'Content migration support'],
+       2, TRUE
+FROM divisions d WHERE d.slug = 'solutions'
+AND NOT EXISTS (SELECT 1 FROM services WHERE slug = 'web-development' AND division_id = d.id);
 
-('IT Support & Maintenance', 'Ongoing technical support, server management, security audits, backups, and 24/7 monitoring for Kenyan businesses.',
- ARRAY['Server setup & management (Linux, Nginx, Docker)', 'Security audits & SSL management', 'Automated backups & disaster recovery', 'Performance monitoring & uptime', 'Bug fixes & emergency support', 'Software updates & patch management'],
- 'monitor', 'IT Support', 5);
+INSERT INTO services (division_id, slug, title, short_description, full_description, benefits, examples, icon_name, features, display_order, is_featured)
+SELECT d.id, 'web-applications', 'Web Application Development',
+       'Develop secure, responsive and scalable browser-based applications for your business operations.',
+       'We build custom web applications that run in any browser — no installation required. From customer portals to internal management dashboards, we create tools your team actually wants to use.',
+       ARRAY['Accessible from anywhere', 'No installation or updates needed', 'Cross-platform compatibility', 'Real-time data synchronization', 'Role-based access control', 'Audit trails and compliance'],
+       ARRAY['Customer portals', 'Administrative dashboards', 'Reporting and analytics platforms', 'Online management systems', 'Internal business applications', 'Vendor/supplier portals', 'Learning management systems', 'Project management tools'],
+       'layout',
+       ARRAY['Modern frontend (React, Vue, etc.)', 'Robust backend APIs', 'Database design', 'Authentication & authorization', 'Real-time features (WebSockets)', 'File upload and management', 'Export and reporting', 'Automated testing'],
+       3, TRUE
+FROM divisions d WHERE d.slug = 'solutions'
+AND NOT EXISTS (SELECT 1 FROM services WHERE slug = 'web-applications' AND division_id = d.id);
 
--- Technologies / Stack
-INSERT INTO technologies (name, category, icon_svg, display_order) VALUES
--- Backend
-('PHP', 'backend', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M5 9h14M5 15h14"/></svg>', 1),
-('Laravel', 'backend', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>', 2),
-('Python', 'backend', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>', 3),
-('Django', 'backend', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>', 4),
-('Node.js', 'backend', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/></svg>', 5),
-('Express.js', 'backend', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>', 6),
-('Java', 'backend', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>', 7),
-('Spring Boot', 'backend', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>', 8),
+INSERT INTO services (division_id, slug, title, short_description, full_description, benefits, examples, icon_name, features, display_order, is_featured)
+SELECT d.id, 'business-automation', 'Business Automation',
+       'Streamline repetitive processes and improve operational efficiency through intelligent automation.',
+       'We identify manual, repetitive tasks in your business and automate them. Reduce errors, save time, and let your team focus on high-value work.',
+       ARRAY['Reduced manual errors', 'Faster process completion', '24/7 operation without staff', 'Consistent output quality', 'Cost reduction over time', 'Scalable without hiring'],
+       ARRAY['Workflow automation', 'Data processing automation', 'Report generation automation', 'Third-party system integrations', 'Email and notification automation', 'Document generation', 'Invoice and billing automation', 'Inventory sync across channels'],
+       'zap',
+       ARRAY['Process analysis and mapping', 'Automation design', 'Integration with existing tools', 'Testing and validation', 'Staff training', 'Monitoring and alerting', 'Continuous improvement'],
+       4, FALSE
+FROM divisions d WHERE d.slug = 'solutions'
+AND NOT EXISTS (SELECT 1 FROM services WHERE slug = 'business-automation' AND division_id = d.id);
 
--- Frontend
-('JavaScript', 'frontend', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/></svg>', 11),
-('TypeScript', 'frontend', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>', 12),
-('Vue.js', 'frontend', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>', 13),
-('React', 'frontend', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2v20M2 12h20"/></svg>', 14),
-('HTML5', 'frontend', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>', 15),
-('CSS3', 'frontend', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>', 16),
-('Tailwind CSS', 'frontend', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>', 17),
+INSERT INTO services (division_id, slug, title, short_description, full_description, benefits, examples, icon_name, features, display_order, is_featured)
+SELECT d.id, 'database-solutions', 'Database Solutions',
+       'Design and implement structured, performant database systems for your applications.',
+       'Well-designed databases are the foundation of reliable software. We architect, optimize, and maintain database systems that scale with your business.',
+       ARRAY['Optimized query performance', 'Data integrity and consistency', 'Scalable architecture', 'Backup and recovery strategies', 'Security and access control', 'Compliance-ready'],
+       ARRAY['Database architecture and design', 'MySQL/PostgreSQL development', 'Database optimization and tuning', 'Data migration and ETL', 'Reporting and analytics queries', 'Backup and disaster recovery', 'Replication and high availability', 'Cloud database setup (AWS RDS, etc.)'],
+       'database',
+       ARRAY['Schema design and normalization', 'Index optimization', 'Query performance tuning', 'Migration scripts', 'Monitoring and alerting', 'Capacity planning', 'Security hardening', 'Documentation'],
+       5, FALSE
+FROM divisions d WHERE d.slug = 'solutions'
+AND NOT EXISTS (SELECT 1 FROM services WHERE slug = 'database-solutions' AND division_id = d.id);
 
--- Database
-('PostgreSQL', 'database', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>', 21),
-('MySQL', 'database', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>', 22),
-('MongoDB', 'database', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>', 23),
-('Redis', 'database', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>', 24),
+INSERT INTO services (division_id, slug, title, short_description, full_description, benefits, examples, icon_name, features, display_order, is_featured)
+SELECT d.id, 'it-consultancy', 'IT Consultancy & Support',
+       'Practical IT guidance and technical support to help your organization make smarter technology decisions.',
+       'We provide expert IT advisory and hands-on support — whether you need infrastructure assessment, system administration, or ongoing technical partnership.',
+       ARRAY['Unbiased technology advice', 'Cost optimization', 'Risk reduction', 'Vendor management', 'Team upskilling', 'Strategic technology roadmap'],
+       ARRAY['IT infrastructure assessment', 'Network design and support', 'Server and cloud management', 'Security audits', 'Software deployment and configuration', 'IT maintenance contracts', 'Helpdesk and technical support', 'Disaster recovery planning'],
+       'monitor',
+       ARRAY['Infrastructure audit', 'Technology strategy', 'Vendor evaluation', 'Implementation oversight', 'Staff training', 'Ongoing support SLA', 'Documentation', 'Quarterly reviews'],
+       6, FALSE
+FROM divisions d WHERE d.slug = 'solutions'
+AND NOT EXISTS (SELECT 1 FROM services WHERE slug = 'it-consultancy' AND division_id = d.id);
 
--- Mobile
-('Flutter', 'mobile', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>', 31),
-('React Native', 'mobile', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2v20M2 12h20"/></svg>', 32),
+-- ========================================
+-- Services: Academy
+-- ========================================
+INSERT INTO services (division_id, slug, title, short_description, full_description, benefits, examples, icon_name, features, display_order, is_featured)
+SELECT d.id, 'programming-mentorship', 'Programming Mentorship',
+       'One-on-one guidance to develop your programming skills and problem-solving abilities.',
+       'Personalized mentorship sessions tailored to your learning goals. Whether you are starting out or advancing your skills, we provide structured guidance, code reviews, and real-world project experience.',
+       ARRAY['Personalized learning path', 'Real-time code review', 'Industry best practices', 'Project-based learning', 'Career guidance', 'Interview preparation'],
+       ARRAY['Weekly 1-on-1 sessions', 'Code review and feedback', 'Project planning guidance', 'Debugging strategies', 'Portfolio development', 'Technical interview prep', 'Open source contribution guidance'],
+       'graduation-cap',
+       ARRAY['Initial skill assessment', 'Custom curriculum design', 'Weekly mentorship calls', 'Code review sessions', 'Project milestones', 'Progress tracking', 'Career advice', 'Certificate of completion'],
+       1, TRUE
+FROM divisions d WHERE d.slug = 'academy'
+AND NOT EXISTS (SELECT 1 FROM services WHERE slug = 'programming-mentorship' AND division_id = d.id);
 
--- DevOps
-('Docker', 'devops', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>', 41),
-('Linux (Ubuntu/Debian)', 'devops', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2v20M2 12h20"/></svg>', 42),
-('Nginx', 'devops', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>', 43),
-('Git/GitHub', 'devops', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>', 44),
-('CI/CD (GitHub Actions)', 'devops', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>', 45),
+INSERT INTO services (division_id, slug, title, short_description, full_description, benefits, examples, icon_name, features, display_order, is_featured)
+SELECT d.id, 'web-development-training', 'Web Development Training',
+       'Comprehensive training in modern web development — from fundamentals to deployment.',
+       'Learn to build complete web applications using current technologies. Our structured program covers frontend, backend, databases, and deployment with hands-on projects.',
+       ARRAY['Full-stack curriculum', 'Hands-on projects', 'Modern tooling', 'Deployment skills', 'Portfolio projects', 'Industry-relevant skills'],
+       ARRAY['HTML5, CSS3, JavaScript (ES6+)', 'React or Vue.js frontend', 'Node.js/Express or PHP/Laravel backend', 'Database design (SQL & NoSQL)', 'Authentication systems', 'REST API development', 'Git version control', 'Cloud deployment (Vercel, Netlify, AWS)'],
+       'layout',
+       ARRAY['12-week structured program', 'Weekly live coding sessions', 'Hands-on assignments', 'Capstone project', 'Code reviews', 'Peer collaboration', 'Technical support', 'Completion certificate'],
+       2, TRUE
+FROM divisions d WHERE d.slug = 'academy'
+AND NOT EXISTS (SELECT 1 FROM services WHERE slug = 'web-development-training' AND division_id = d.id);
 
--- API & Integrations
-('REST APIs', 'api', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>', 51),
-('GraphQL', 'api', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2v20M2 12h20"/></svg>', 52),
-('M-Pesa Daraja API', 'api', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>', 53),
-('WhatsApp Business API', 'api', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>', 54),
+INSERT INTO services (division_id, slug, title, short_description, full_description, benefits, examples, icon_name, features, display_order, is_featured)
+SELECT d.id, 'database-training', 'Database Design & SQL Training',
+       'Learn to design, query, and optimize databases — the backbone of every application.',
+       'Master relational database design, SQL querying, and performance optimization. Essential skills for any backend or full-stack developer.',
+       ARRAY['Data modeling skills', 'Advanced SQL proficiency', 'Performance tuning', 'Real-world scenarios', 'Migration techniques', 'Best practices'],
+       ARRAY['Entity-relationship modeling', 'Normalization and denormalization', 'Complex queries and joins', 'Indexing strategies', 'Stored procedures', 'Transactions and concurrency', 'PostgreSQL and MySQL', 'Database migration scripts'],
+       'database',
+       ARRAY['Database design fundamentals', 'SQL from basics to advanced', 'Performance optimization', 'Practice with real datasets', 'Project: design a complete schema', 'Query tuning exercises', 'Assessment and feedback'],
+       3, FALSE
+FROM divisions d WHERE d.slug = 'academy'
+AND NOT EXISTS (SELECT 1 FROM services WHERE slug = 'database-training' AND division_id = d.id);
 
--- Other
-('JWT/OAuth2', 'other', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>', 61),
-('WebSockets', 'other', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>', 62);
+INSERT INTO services (division_id, slug, title, short_description, full_description, benefits, examples, icon_name, features, display_order, is_featured)
+SELECT d.id, 'python-training', 'Python Programming Guidance',
+       'Learn Python for web development, data analysis, automation, and backend systems.',
+       'Python is one of the most versatile and in-demand languages. We guide you through practical Python development for real-world applications.',
+       ARRAY['Versatile language skills', 'High job market demand', 'Clean code practices', 'Modern tooling', 'Project portfolio', 'Specialization options'],
+       ARRAY['Python fundamentals', 'Object-oriented programming', 'Web frameworks (Django, FastAPI)', 'Database integration', 'Testing (pytest)', 'Virtual environments', 'Package management', 'Deployment'],
+       'terminal',
+       ARRAY['Python basics to advanced', 'Framework deep-dive (Django/FastAPI)', 'API development', 'Testing and debugging', 'Project: build a REST API', 'Code quality tools', 'Deployment strategies'],
+       4, FALSE
+FROM divisions d WHERE d.slug = 'academy'
+AND NOT EXISTS (SELECT 1 FROM services WHERE slug = 'python-training' AND division_id = d.id);
 
--- Projects (expanded portfolio)
-INSERT INTO projects (title, description, category, tags, svg_illustration, demo_message, display_order) VALUES
--- Student Systems
-('Nairobi Commuters Railway Ticketing System', 'Seat reservation, route scheduling, automated tickets, M-Pesa payments, admin dashboard for station managers.',
- 'student', ARRAY['PHP', 'Laravel', 'MySQL', 'JavaScript', 'M-Pesa API', 'Bootstrap'],
- '<svg viewBox="0 0 320 200" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="10" y="10" width="300" height="180" rx="8" stroke="#10B981" stroke-width="2" fill="#0F172A"/><rect x="20" y="25" width="120" height="70" rx="4" fill="#10B981" opacity="0.2"/><line x1="30" y1="40" x2="120" y2="40" stroke="#10B981" stroke-width="2"/><line x1="30" y1="55" x2="100" y2="55" stroke="#10B981" stroke-width="1"/><line x1="30" y1="70" x2="110" y2="70" stroke="#10B981" stroke-width="1"/><rect x="160" y="25" width="130" height="70" rx="4" fill="#3B82F6" opacity="0.2"/><circle cx="225" cy="60" r="20" stroke="#3B82F6" stroke-width="2" fill="none"/><path d="M225 50 L225 60 L235 70" stroke="#3B82F6" stroke-width="2" fill="none"/><rect x="20" y="110" width="270" height="60" rx="4" fill="#10B981" opacity="0.1"/><line x1="30" y1="125" x2="270" y2="125" stroke="#10B981" stroke-width="1" stroke-dasharray="3,3"/><line x1="30" y1="145" x2="250" y2="145" stroke="#10B981" stroke-width="1" stroke-dasharray="3,3"/><rect x="30" y="160" width="80" height="20" rx="3" fill="#10B981" opacity="0.3"/><text x="70" y="174" font-family="system-ui" font-size="10" fill="#10B981" text-anchor="middle">MPESA</text></svg>',
- 'Hi G & T Core, I''d like a live demo of the Nairobi Commuters Railway Ticketing System.', 1),
+INSERT INTO services (division_id, slug, title, short_description, full_description, benefits, examples, icon_name, features, display_order, is_featured)
+SELECT d.id, 'project-guidance', 'Technical Project Guidance',
+       'Structured mentorship for your academic, personal, or portfolio projects.',
+       'Get expert guidance on your software projects — from planning and architecture to implementation and deployment. We help you build it yourself, the right way.',
+       ARRAY['Project planning', 'Architecture guidance', 'Technology selection', 'Code reviews', 'Problem solving', 'Deployment support'],
+       ARRAY['Final-year project mentorship', 'Capstone project guidance', 'Portfolio project development', 'Hackathon preparation', 'Open source contributions', 'Research project support', 'Technical documentation'],
+       'folder-git',
+       ARRAY['Requirements clarification', 'System design and UML', 'Technology stack selection', 'Milestone planning', 'Weekly progress reviews', 'Code review sessions', 'Deployment guidance', 'Presentation preparation'],
+       5, FALSE
+FROM divisions d WHERE d.slug = 'academy'
+AND NOT EXISTS (SELECT 1 FROM services WHERE slug = 'project-guidance' AND division_id = d.id);
 
-('University Hostel Management System', 'Room allocation, student check-in/out, fee tracking, maintenance requests, warden dashboard, M-Pesa rent payments.',
- 'student', ARRAY['Python', 'Django', 'PostgreSQL', 'JavaScript', 'M-Pesa API', 'Bootstrap'],
- '<svg viewBox="0 0 320 200" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="10" y="10" width="300" height="180" rx="8" stroke="#10B981" stroke-width="2" fill="#0F172A"/><rect x="20" y="25" width="130" height="70" rx="4" fill="#10B981" opacity="0.2"/><line x1="30" y1="40" x2="130" y2="40" stroke="#10B981" stroke-width="2"/><line x1="30" y1="55" x2="110" y2="55" stroke="#10B981" stroke-width="1"/><line x1="30" y1="70" x2="120" y2="70" stroke="#10B981" stroke-width="1"/><rect x="165" y="25" width="130" height="70" rx="4" fill="#3B82F6" opacity="0.2"/><rect x="175" y="35" width="110" height="20" rx="3" fill="#3B82F6" opacity="0.3"/><line x1="180" y1="65" x2="260" y2="65" stroke="#3B82F6" stroke-width="1"/><line x1="180" y1="80" x2="240" y2="80" stroke="#3B82F6" stroke-width="1"/><rect x="20" y="110" width="130" height="70" rx="4" fill="#3B82F6" opacity="0.15"/><circle cx="85" cy="145" r="18" stroke="#3B82F6" stroke-width="2" fill="none"/><path d="M85 135 L85 145 L95 155" stroke="#3B82F6" stroke-width="2" fill="none"/><rect x="165" y="110" width="130" height="70" rx="4" fill="#10B981" opacity="0.1"/><line x1="175" y1="125" x2="275" y2="125" stroke="#10B981" stroke-width="1" stroke-dasharray="3,3"/><line x1="175" y1="145" x2="260" y2="145" stroke="#10B981" stroke-width="1" stroke-dasharray="3,3"/><rect x="30" y="160" width="80" height="20" rx="3" fill="#10B981" opacity="0.3"/><text x="70" y="174" font-family="system-ui" font-size="10" fill="#10B981" text-anchor="middle">MPESA</text></svg>',
- 'Hi G & T Core, I''d like a live demo of the University Hostel Management System.', 2),
+INSERT INTO services (division_id, slug, title, short_description, full_description, benefits, examples, icon_name, features, display_order, is_featured)
+SELECT d.id, 'code-reviews', 'Code Reviews & Debugging Mentorship',
+       'Learn to write cleaner, more maintainable code through expert code reviews.',
+       'Submit your code for detailed review sessions. Learn debugging techniques, design patterns, and industry standards that make you a better developer.',
+       ARRAY['Better code quality', 'Learn best practices', 'Catch bugs early', 'Design patterns', 'Performance awareness', 'Security awareness'],
+       ARRAY['Pull request reviews', 'Debugging walkthroughs', 'Refactoring guidance', 'Security issue identification', 'Performance optimization', 'Test coverage improvement', 'Documentation standards'],
+       'bug',
+       ARRAY['Submit code for review', 'Live review session', 'Detailed written feedback', 'Refactoring examples', 'Pattern explanations', 'Follow-up session', 'Best practices checklist'],
+       6, FALSE
+FROM divisions d WHERE d.slug = 'academy'
+AND NOT EXISTS (SELECT 1 FROM services WHERE slug = 'code-reviews' AND division_id = d.id);
 
-('Student Attendance & Performance Tracker', 'Biometric/RFID attendance, grade management, parent portal, SMS/email alerts, analytics dashboard for lecturers.',
- 'student', ARRAY['Node.js', 'Express', 'MongoDB', 'React', 'TypeScript', 'Socket.io'],
- '<svg viewBox="0 0 320 200" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="10" y="10" width="300" height="180" rx="8" stroke="#10B981" stroke-width="2" fill="#0F172A"/><rect x="20" y="25" width="130" height="140" rx="4" fill="#10B981" opacity="0.15"/><rect x="30" y="35" width="110" height="25" rx="3" fill="#10B981" opacity="0.3"/><line x1="35" y1="70" x2="130" y2="70" stroke="#10B981" stroke-width="1"/><line x1="35" y1="90" x2="120" y2="90" stroke="#10B981" stroke-width="1"/><line x1="35" y1="110" x2="110" y2="110" stroke="#10B981" stroke-width="1"/><circle cx="85" cy="140" r="20" stroke="#10B981" stroke-width="2" fill="none"/><path d="M85 130 L85 140 L95 150" stroke="#10B981" stroke-width="2" fill="none"/><rect x="165" y="25" width="130" height="70" rx="4" fill="#3B82F6" opacity="0.15"/><rect x="175" y="35" width="110" height="20" rx="3" fill="#3B82F6" opacity="0.3"/><line x1="180" y1="65" x2="270" y2="65" stroke="#3B82F6" stroke-width="1"/><line x1="180" y1="80" x2="250" y2="80" stroke="#3B82F6" stroke-width="1"/><rect x="165" y="110" width="130" height="70" rx="4" fill="#3B82F6" opacity="0.1"/><line x1="175" y1="125" x2="275" y2="125" stroke="#3B82F6" stroke-width="1" stroke-dasharray="3,3"/><line x1="175" y1="145" x2="260" y2="145" stroke="#3B82F6" stroke-width="1" stroke-dasharray="3,3"/></svg>',
- 'Hi G & T Core, I''d like a live demo of the Student Attendance & Performance Tracker.', 3),
+-- ========================================
+-- Projects: Solutions (demo projects)
+-- FIX: added the missing full_description value to each insert
+-- ========================================
+INSERT INTO projects (division_id, slug, title, category, short_description, full_description, business_problem, solution, technology_stack, key_features, thumbnail_svg, project_status, client_type, display_order, is_featured)
+SELECT d.id, 'inventory-management-system', 'Inventory Management System', 'Custom Software',
+       'A comprehensive inventory management system for a wholesale distributor with multi-warehouse support, automated reordering, and real-time stock visibility.',
+       'A custom inventory management system for a wholesale distributor, replacing spreadsheet-based tracking with a centralized platform. It supports multiple warehouses, barcode scanning, automated reordering and real-time stock visibility, with role-based access for warehouse staff, managers and finance.',
+       'A wholesale distributor needed to replace manual spreadsheet-based inventory tracking with a centralized system supporting multiple warehouses, barcode scanning, and automated purchase orders.',
+       'We built a custom web application with role-based access for warehouse staff, managers, and finance. Features include real-time stock levels, automated reorder points, barcode integration, supplier management, and financial reporting.',
+       ARRAY['Laravel', 'Vue.js', 'MySQL', 'Redis', 'Docker'],
+       ARRAY['Multi-warehouse inventory tracking', 'Barcode scanning integration', 'Automated purchase orders', 'Role-based access control', 'Real-time dashboard', 'Supplier portal', 'Email/SMS alerts', 'Audit trail'],
+       '<svg viewBox="0 0 400 300" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="400" height="300" fill="#0F172A"/><rect x="20" y="30" width="360" height="40" rx="8" fill="#1E293B" stroke="#10B981" stroke-width="1"/><text x="40" y="55" fill="#10B981" font-size="14" font-family="system-ui">Inventory Management Dashboard</text><rect x="20" y="90" width="170" height="180" rx="8" fill="#1E293B" stroke="#334155" stroke-width="1"/><rect x="30" y="100" width="150" height="30" rx="4" fill="#10B981" opacity="0.2"/><text x="40" y="120" fill="#94A3B8" font-size="12" font-family="system-ui">Warehouse Overview</text><rect x="30" y="140" width="150" height="60" rx="4" fill="#10B981" opacity="0.1"/><text x="105" y="180" fill="#10B981" font-size="24" font-family="system-ui" text-anchor="middle">1,234</text><text x="105" y="200" fill="#64748B" font-size="11" font-family="system-ui" text-anchor="middle">Total Items</text><rect x="30" y="220" width="70" height="40" rx="4" fill="#EF4444" opacity="0.2"/><text x="65" y="245" fill="#EF4444" font-size="14" font-family="system-ui" text-anchor="middle">23 Low</text><rect x="110" y="220" width="70" height="40" rx="4" fill="#F59E0B" opacity="0.2"/><text x="145" y="245" fill="#F59E0B" font-size="14" font-family="system-ui" text-anchor="middle">45 Order</text><rect x="210" y="90" width="170" height="180" rx="8" fill="#1E293B" stroke="#334155" stroke-width="1"/><rect x="220" y="100" width="150" height="30" rx="4" fill="#3B82F6" opacity="0.2"/><text x="230" y="120" fill="#3B82F6" font-size="12" font-family="system-ui">Recent Activity</text><rect x="220" y="140" width="150" height="120" rx="4" fill="#10B981" opacity="0.05"/></svg>',
+       'demo', 'business', 1, TRUE
+FROM divisions d WHERE d.slug = 'solutions'
+AND NOT EXISTS (SELECT 1 FROM projects WHERE slug = 'inventory-management-system' AND division_id = d.id);
 
-('E-Learning Platform with Video Streaming', 'Course management, video lessons, quizzes, certificates, progress tracking, M-Pesa course payments, instructor dashboard.',
- 'student', ARRAY['PHP', 'Laravel', 'Vue.js', 'MySQL', 'M-Pesa API', 'FFmpeg', 'AWS S3'],
- '<svg viewBox="0 0 320 200" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="10" y="10" width="300" height="180" rx="8" stroke="#10B981" stroke-width="2" fill="#0F172A"/><rect x="20" y="25" width="270" height="50" rx="4" fill="#10B981" opacity="0.15"/><rect x="30" y="35" width="250" height="30" rx="3" fill="#10B981" opacity="0.3"/><rect x="20" y="90" width="130" height="90" rx="4" fill="#3B82F6" opacity="0.15"/><circle cx="85" cy="135" r="25" stroke="#3B82F6" stroke-width="2" fill="none"/><polygon points="75,125 75,145 95,135" fill="#3B82F6"/><rect x="165" y="90" width="130" height="90" rx="4" fill="#3B82F6" opacity="0.1"/><line x1="175" y1="105" x2="275" y2="105" stroke="#3B82F6" stroke-width="1" stroke-dasharray="3,3"/><line x1="175" y1="125" x2="260" y2="125" stroke="#3B82F6" stroke-width="1" stroke-dasharray="3,3"/><line x1="175" y1="145" x2="250" y2="145" stroke="#3B82F6" stroke-width="1" stroke-dasharray="3,3"/><rect x="20" y="160" width="270" height="30" rx="4" fill="#10B981" opacity="0.1"/><text x="145" y="180" font-family="system-ui" font-size="10" fill="#10B981" text-anchor="middle">Progress: 65% ████████░░</text></svg>',
- 'Hi G & T Core, I''d like a live demo of the E-Learning Platform with Video Streaming.', 4),
+INSERT INTO projects (division_id, slug, title, category, short_description, full_description, business_problem, solution, technology_stack, key_features, thumbnail_svg, project_status, client_type, display_order, is_featured)
+SELECT d.id, 'school-management-platform', 'School Management Platform', 'Web Application',
+       'A complete school management platform handling admissions, academics, finance, and communication for a K-12 institution.',
+       'A modular web platform that digitizes school operations in one place: admissions, student records, fee collection with M-Pesa, timetables, examinations and parent communication. Separate portals serve administrators, teachers, students and parents.',
+       'A growing school needed to digitize their operations — student records, fee collection, timetables, examinations, and parent communication — all in one platform.',
+       'We developed a modular web application with separate portals for administrators, teachers, students, and parents. Includes admission workflows, fee management with M-Pesa integration, academic records, timetable generation, and SMS/email notifications.',
+       ARRAY['PHP', 'Laravel', 'Vue.js', 'PostgreSQL', 'M-Pesa API', 'Twilio'],
+       ARRAY['Student admissions workflow', 'Fee management with M-Pesa', 'Academic records & transcripts', 'Timetable generator', 'Parent/student portals', 'SMS/email notifications', 'Examination management', 'Reports & analytics'],
+       '<svg viewBox="0 0 400 300" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="400" height="300" fill="#0F172A"/><rect x="20" y="30" width="360" height="40" rx="8" fill="#1E293B" stroke="#3B82F6" stroke-width="1"/><text x="40" y="55" fill="#3B82F6" font-size="14" font-family="system-ui">School Management Platform</text><rect x="20" y="90" width="360" height="180" rx="8" fill="#1E293B" stroke="#334155" stroke-width="1"/><rect x="30" y="100" width="340" height="40" rx="4" fill="#3B82F6" opacity="0.1"/><text x="50" y="125" fill="#3B82F6" font-size="14" font-family="system-ui">Student Dashboard • Grade 10A • 45 Students</text><rect x="30" y="150" width="160" height="100" rx="4" fill="#10B981" opacity="0.1"/><text x="110" y="185" fill="#10B981" font-size="18" font-family="system-ui" text-anchor="middle">98.5%</text><text x="110" y="210" fill="#64748B" font-size="11" font-family="system-ui" text-anchor="middle">Attendance Rate</text><rect x="210" y="150" width="160" height="100" rx="4" fill="#3B82F6" opacity="0.1"/><text x="290" y="185" fill="#3B82F6" font-size="18" font-family="system-ui" text-anchor="middle">KES 2.4M</text><text x="290" y="210" fill="#64748B" font-size="11" font-family="system-ui" text-anchor="middle">Fees Collected</text></svg>',
+       'demo', 'business', 2, TRUE
+FROM divisions d WHERE d.slug = 'solutions'
+AND NOT EXISTS (SELECT 1 FROM projects WHERE slug = 'school-management-platform' AND division_id = d.id);
 
--- E-Commerce & Web
-('Multi-Vendor E-Commerce Platform', 'Vendor storefronts, catalog management, cart, order tracking, mobile money checkout, commission system, vendor payouts.',
- 'ecommerce', ARRAY['Laravel', 'Vue.js', 'MySQL', 'M-Pesa API', 'Stripe', 'Docker'],
- '<svg viewBox="0 0 320 200" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="10" y="10" width="300" height="180" rx="8" stroke="#3B82F6" stroke-width="2" fill="#0F172A"/><rect x="20" y="25" width="130" height="140" rx="4" fill="#3B82F6" opacity="0.15"/><rect x="25" y="30" width="120" height="30" rx="3" fill="#3B82F6" opacity="0.3"/><line x1="30" y1="75" x2="130" y2="75" stroke="#3B82F6" stroke-width="1"/><line x1="30" y1="95" x2="120" y2="95" stroke="#3B82F6" stroke-width="1"/><line x1="30" y1="115" x2="110" y2="115" stroke="#3B82F6" stroke-width="1"/><rect x="165" y="25" width="130" height="65" rx="4" fill="#10B981" opacity="0.15"/><rect x="170" y="30" width="120" height="25" rx="3" fill="#10B981" opacity="0.3"/><circle cx="235" cy="70" r="15" stroke="#10B981" stroke-width="2" fill="none"/><path d="M235 60 L235 70 L245 80" stroke="#10B981" stroke-width="2" fill="none"/><rect x="165" y="110" width="130" height="55" rx="4" fill="#10B981" opacity="0.1"/><line x1="175" y1="125" x2="275" y2="125" stroke="#10B981" stroke-width="1" stroke-dasharray="3,3"/><line x1="175" y1="145" x2="255" y2="145" stroke="#10B981" stroke-width="1" stroke-dasharray="3,3"/></svg>',
- 'Hi G & T Core, I''d like a live demo of the Multi-Vendor E-Commerce Platform.', 5),
+INSERT INTO projects (division_id, slug, title, category, short_description, full_description, business_problem, solution, technology_stack, key_features, thumbnail_svg, project_status, client_type, display_order, is_featured)
+SELECT d.id, 'ecommerce-platform', 'Multi-Vendor E-Commerce Platform', 'Web Development',
+       'A marketplace platform enabling multiple vendors to sell products with centralized order management, commission tracking, and vendor payouts.',
+       'A Kenyan multi-vendor marketplace for local artisans and small businesses. Vendors onboard and manage their own catalogs, customers check out with M-Pesa, and the platform handles commission calculation and automated vendor payouts.',
+       'An entrepreneur wanted to launch a Kenyan marketplace for local artisans and small businesses, needing vendor onboarding, product management, cart/checkout, M-Pesa payments, and automated vendor settlements.',
+       'We built a Laravel + Vue.js marketplace with vendor dashboards, product catalog management, shopping cart, M-Pesa STK Push integration, commission calculation, and automated vendor payouts via B2C API.',
+       ARRAY['Laravel', 'Vue.js', 'MySQL', 'M-Pesa Daraja API', 'Redis', 'Docker'],
+       ARRAY['Vendor onboarding & KYC', 'Product catalog management', 'Shopping cart & checkout', 'M-Pesa STK Push integration', 'Commission & payout automation', 'Order tracking', 'Review & rating system', 'Admin analytics dashboard'],
+       '<svg viewBox="0 0 400 300" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="400" height="300" fill="#0F172A"/><rect x="20" y="30" width="360" height="40" rx="8" fill="#1E293B" stroke="#8B5CF6" stroke-width="1"/><text x="40" y="55" fill="#8B5CF6" font-size="14" font-family="system-ui">Multi-Vendor Marketplace</text><rect x="20" y="90" width="360" height="180" rx="8" fill="#1E293B" stroke="#334155" stroke-width="1"/><rect x="30" y="100" width="170" height="150" rx="4" fill="#8B5CF6" opacity="0.1"/><text x="115" y="135" fill="#8B5CF6" font-size="16" font-family="system-ui" text-anchor="middle">47</text><text x="115" y="160" fill="#64748B" font-size="11" font-family="system-ui" text-anchor="middle">Active Vendors</text><rect x="220" y="100" width="150" height="150" rx="4" fill="#10B981" opacity="0.1"/><text x="295" y="135" fill="#10B981" font-size="16" font-family="system-ui" text-anchor="middle">1,283</text><text x="295" y="160" fill="#64748B" font-size="11" font-family="system-ui" text-anchor="middle">Products</text><rect x="30" y="260" width="340" height="30" rx="4" fill="#F59E0B" opacity="0.15"/><text x="200" y="281" fill="#F59E0B" font-size="12" font-family="system-ui" text-anchor="middle">KES 12.7M • Monthly GMV</text></svg>',
+       'demo', 'business', 3, TRUE
+FROM divisions d WHERE d.slug = 'solutions'
+AND NOT EXISTS (SELECT 1 FROM projects WHERE slug = 'ecommerce-platform' AND division_id = d.id);
 
-('Restaurant Ordering & Delivery System', 'Multi-branch menu management, table QR ordering, kitchen display, rider dispatch, M-Pesa/card payments, loyalty program.',
- 'ecommerce', ARRAY['Node.js', 'React Native', 'PostgreSQL', 'M-Pesa API', 'WebSockets', 'Google Maps API'],
- '<svg viewBox="0 0 320 200" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="10" y="10" width="300" height="180" rx="8" stroke="#3B82F6" stroke-width="2" fill="#0F172A"/><rect x="20" y="25" width="130" height="70" rx="4" fill="#3B82F6" opacity="0.15"/><rect x="30" y="35" width="110" height="20" rx="3" fill="#3B82F6" opacity="0.3"/><line x1="35" y1="65" x2="130" y2="65" stroke="#3B82F6" stroke-width="1"/><line x1="35" y1="80" x2="120" y2="80" stroke="#3B82F6" stroke-width="1"/><rect x="165" y="25" width="130" height="70" rx="4" fill="#10B981" opacity="0.15"/><rect x="175" y="35" width="110" height="20" rx="3" fill="#10B981" opacity="0.3"/><circle cx="230" cy="60" r="15" stroke="#10B981" stroke-width="2" fill="none"/><path d="M230 50 L230 60 L240 70" stroke="#10B981" stroke-width="2" fill="none"/><rect x="20" y="110" width="270" height="80" rx="4" fill="#10B981" opacity="0.1"/><line x1="30" y1="125" x2="270" y2="125" stroke="#10B981" stroke-width="1" stroke-dasharray="3,3"/><line x1="30" y1="145" x2="260" y2="145" stroke="#10B981" stroke-width="1" stroke-dasharray="3,3"/><line x1="30" y1="165" x2="240" y2="165" stroke="#10B981" stroke-width="1" stroke-dasharray="3,3"/></svg>',
- 'Hi G & T Core, I''d like a live demo of the Restaurant Ordering & Delivery System.', 6),
+-- ========================================
+-- Projects: Academy (demo projects)
+-- ========================================
+INSERT INTO projects (division_id, slug, title, category, short_description, full_description, technology_stack, key_features, thumbnail_svg, project_status, client_type, display_order, is_featured)
+SELECT d.id, 'student-portfolio-system', 'Student Portfolio Management System', 'Learning Project',
+       'A full-stack portfolio management system built by a final-year student under our mentorship. Features project showcase, blog, contact form, and admin CMS.',
+       'A computer science student needed to build a portfolio website for their final year project defense. We provided mentorship on architecture, technology selection, implementation, and deployment.',
+       ARRAY['PHP', 'Laravel', 'Vue.js', 'MySQL', 'Tailwind CSS'],
+       ARRAY['Project showcase with filtering', 'Blog with markdown support', 'Contact form with email', 'Admin CMS for content', 'Responsive design', 'SEO optimized', 'Deployed on shared hosting'],
+       '<svg viewBox="0 0 400 300" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="400" height="300" fill="#0F172A"/><rect x="20" y="30" width="360" height="40" rx="8" fill="#1E293B" stroke="#3B82F6" stroke-width="1"/><text x="40" y="55" fill="#3B82F6" font-size="14" font-family="system-ui">Student Portfolio System</text><rect x="20" y="90" width="360" height="180" rx="8" fill="#1E293B" stroke="#334155" stroke-width="1"/><text x="200" y="150" fill="#3B82F6" font-size="14" font-family="system-ui" text-anchor="middle">Final Year Project</text><text x="200" y="180" fill="#64748B" font-size="12" font-family="system-ui" text-anchor="middle">Built with Laravel + Vue.js</text><rect x="150" y="200" width="100" height="40" rx="4" fill="#3B82F6" opacity="0.2"/><text x="200" y="228" fill="#3B82F6" font-size="13" font-family="system-ui" text-anchor="middle">View Live</text></svg>',
+       'demo', 'educational', 1, TRUE
+FROM divisions d WHERE d.slug = 'academy'
+AND NOT EXISTS (SELECT 1 FROM projects WHERE slug = 'student-portfolio-system' AND division_id = d.id);
 
-('Real Estate Property Listing Platform', 'Property listings, agent profiles, virtual tours, inquiry management, mortgage calculator, M-Pesa deposit payments, admin CRM.',
- 'ecommerce', ARRAY['Python', 'Django', 'React', 'PostgreSQL', 'M-Pesa API', 'Cloudinary', 'Mapbox'],
- '<svg viewBox="0 0 320 200" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="10" y="10" width="300" height="180" rx="8" stroke="#3B82F6" stroke-width="2" fill="#0F172A"/><rect x="20" y="25" width="130" height="140" rx="4" fill="#3B82F6" opacity="0.1"/><rect x="30" y="35" width="110" height="25" rx="3" fill="#3B82F6" opacity="0.3"/><rect x="30" y="70" width="50" height="50" rx="4" fill="#3B82F6" opacity="0.2"/><rect x="90" y="70" width="50" height="50" rx="4" fill="#10B981" opacity="0.2"/><rect x="30" y="130" width="50" height="50" rx="4" fill="#10B981" opacity="0.2"/><rect x="90" y="130" width="50" height="50" rx="4" fill="#3B82F6" opacity="0.2"/><rect x="165" y="25" width="130" height="140" rx="4" fill="#10B981" opacity="0.1"/><line x1="175" y1="35" x2="275" y2="35" stroke="#10B981" stroke-width="1"/><line x1="175" y1="65" x2="260" y2="65" stroke="#10B981" stroke-width="1"/><line x1="175" y1="95" x2="250" y2="95" stroke="#10B981" stroke-width="1"/><line x1="175" y1="125" x2="275" y2="125" stroke="#10B981" stroke-width="1"/></svg>',
- 'Hi G & T Core, I''d like a live demo of the Real Estate Property Listing Platform.', 7),
+INSERT INTO projects (division_id, slug, title, category, short_description, full_description, technology_stack, key_features, thumbnail_svg, project_status, client_type, display_order, is_featured)
+SELECT d.id, 'e-learning-platform', 'E-Learning Platform Prototype', 'Learning Project',
+       'A prototype e-learning platform with course management, video lessons, quizzes, and progress tracking — built as a mentorship capstone project.',
+       'An aspiring developer wanted to build a complete e-learning platform to demonstrate full-stack skills. We guided the project from requirements through deployment.',
+       ARRAY['Node.js', 'Express', 'React', 'MongoDB', 'TypeScript', 'FFmpeg'],
+       ARRAY['Course & lesson management', 'Video streaming with progress', 'Quiz system with scoring', 'Certificate generation', 'Instructor dashboard', 'Student progress tracking', 'Payment integration ready'],
+       '<svg viewBox="0 0 400 300" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="400" height="300" fill="#0F172A"/><rect x="20" y="30" width="360" height="40" rx="8" fill="#1E293B" stroke="#10B981" stroke-width="1"/><text x="40" y="55" fill="#10B981" font-size="14" font-family="system-ui">E-Learning Platform Prototype</text><rect x="20" y="90" width="360" height="180" rx="8" fill="#1E293B" stroke="#334155" stroke-width="1"/><text x="200" y="150" fill="#10B981" font-size="14" font-family="system-ui" text-anchor="middle">Capstone Project</text><text x="200" y="180" fill="#64748B" font-size="12" font-family="system-ui" text-anchor="middle">MERN Stack • Video Streaming</text><rect x="150" y="200" width="100" height="40" rx="4" fill="#10B981" opacity="0.2"/><text x="200" y="228" fill="#10B981" font-size="13" font-family="system-ui" text-anchor="middle">View Demo</text></svg>',
+       'demo', 'educational', 2, TRUE
+FROM divisions d WHERE d.slug = 'academy'
+AND NOT EXISTS (SELECT 1 FROM projects WHERE slug = 'e-learning-platform' AND division_id = d.id);
 
-('B2B Wholesale Ordering Portal', 'Tiered pricing, bulk discounts, credit accounts, reorder reminders, inventory sync, sales rep mobile app, M-Pesa/Bank payments.',
- 'ecommerce', ARRAY['Java', 'Spring Boot', 'Vue.js', 'PostgreSQL', 'M-Pesa API', 'Redis', 'Kubernetes'],
- '<svg viewBox="0 0 320 200" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="10" y="10" width="300" height="180" rx="8" stroke="#3B82F6" stroke-width="2" fill="#0F172A"/><rect x="20" y="25" width="270" height="70" rx="4" fill="#3B82F6" opacity="0.1"/><rect x="30" y="35" width="250" height="50" rx="3" fill="#3B82F6" opacity="0.2"/><rect x="20" y="110" width="130" height="70" rx="4" fill="#10B981" opacity="0.15"/><rect x="30" y="120" width="110" height="20" rx="3" fill="#10B981" opacity="0.3"/><line x1="35" y1="150" x2="130" y2="150" stroke="#10B981" stroke-width="1"/><line x1="35" y1="165" x2="120" y2="165" stroke="#10B981" stroke-width="1"/><rect x="165" y="110" width="130" height="70" rx="4" fill="#10B981" opacity="0.1"/><line x1="175" y1="120" x2="275" y2="120" stroke="#10B981" stroke-width="1" stroke-dasharray="3,3"/><line x1="175" y1="140" x2="260" y2="140" stroke="#10B981" stroke-width="1" stroke-dasharray="3,3"/><line x1="175" y1="160" x2="250" y2="160" stroke="#10B981" stroke-width="1" stroke-dasharray="3,3"/></svg>',
- 'Hi G & T Core, I''d like a live demo of the B2B Wholesale Ordering Portal.', 8),
+-- ========================================
+-- Process Steps: Solutions
+-- ========================================
+INSERT INTO process_steps (division_id, step_number, title, description, details, display_order)
+SELECT d.id, 1, 'Discovery & Consultation', 'We start by understanding your business, challenges, and goals through structured conversations.', ARRAY['Stakeholder interviews', 'Current system analysis', 'Requirements gathering', 'Feasibility assessment'], 1
+FROM divisions d WHERE d.slug = 'solutions'
+AND NOT EXISTS (SELECT 1 FROM process_steps WHERE division_id = d.id AND step_number = 1);
 
--- Both (Hybrid)
-('Hybrid E-Commerce & IT Service Management System', 'Hardware store, repair booking, delivery zone pricing, loyalty tiers, support chat, inventory, invoicing.',
- 'both', ARRAY['PHP', 'Laravel', 'MySQL', 'HTML/CSS', 'JavaScript', 'M-Pesa API', 'Vue.js'],
- '<svg viewBox="0 0 320 200" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="10" y="10" width="300" height="180" rx="8" stroke="#10B981" stroke-width="2" fill="#0F172A"/><rect x="20" y="25" width="130" height="70" rx="4" fill="#10B981" opacity="0.2"/><line x1="30" y1="40" x2="120" y2="40" stroke="#10B981" stroke-width="2"/><line x1="30" y1="55" x2="110" y2="55" stroke="#10B981" stroke-width="1"/><line x1="30" y1="70" x2="100" y2="70" stroke="#10B981" stroke-width="1"/><rect x="165" y="25" width="130" height="70" rx="4" fill="#3B82F6" opacity="0.2"/><rect x="170" y="30" width="120" height="25" rx="3" fill="#3B82F6" opacity="0.3"/><rect x="170" y="65" width="50" height="20" rx="3" fill="#3B82F6" opacity="0.4"/><rect x="230" y="65" width="55" height="20" rx="3" fill="#10B981" opacity="0.4"/><rect x="20" y="110" width="130" height="70" rx="4" fill="#3B82F6" opacity="0.15"/><circle cx="85" cy="145" r="18" stroke="#3B82F6" stroke-width="2" fill="none"/><path d="M85 135 L85 145 L95 155" stroke="#3B82F6" stroke-width="2" fill="none"/><rect x="165" y="110" width="130" height="70" rx="4" fill="#10B981" opacity="0.1"/><line x1="175" y1="125" x2="275" y2="125" stroke="#10B981" stroke-width="1" stroke-dasharray="3,3"/><line x1="175" y1="145" x2="260" y2="145" stroke="#10B981" stroke-width="1" stroke-dasharray="3,3"/><rect x="180" y="160" width="80" height="15" rx="3" fill="#10B981" opacity="0.3"/><text x="220" y="171" font-family="system-ui" font-size="8" fill="#10B981" text-anchor="middle">CHAT</text></svg>',
- 'Hi G & T Core, I''d like a live demo of the Hybrid E-Commerce & IT Service Management System.', 9),
+INSERT INTO process_steps (division_id, step_number, title, description, details, display_order)
+SELECT d.id, 2, 'Planning & Proposal', 'We define scope, timeline, technology stack, and investment in a detailed proposal.', ARRAY['Technical specification', 'Project timeline', 'Cost breakdown', 'Risk assessment', 'Success criteria'], 2
+FROM divisions d WHERE d.slug = 'solutions'
+AND NOT EXISTS (SELECT 1 FROM process_steps WHERE division_id = d.id AND step_number = 2);
 
-('Healthcare Clinic Management System', 'Patient records, appointment booking, pharmacy inventory, lab results, insurance claims, M-Pesa billing, SMS reminders, doctor/nurse mobile apps.',
- 'both', ARRAY['Node.js', 'React', 'React Native', 'PostgreSQL', 'M-Pesa API', 'TypeScript', 'Docker'],
- '<svg viewBox="0 0 320 200" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="10" y="10" width="300" height="180" rx="8" stroke="#10B981" stroke-width="2" fill="#0F172A"/><rect x="20" y="25" width="130" height="70" rx="4" fill="#10B981" opacity="0.15"/><rect x="30" y="35" width="110" height="20" rx="3" fill="#10B981" opacity="0.3"/><line x1="35" y1="65" x2="130" y2="65" stroke="#10B981" stroke-width="1"/><line x1="35" y1="80" x2="120" y2="80" stroke="#10B981" stroke-width="1"/><rect x="165" y="25" width="130" height="70" rx="4" fill="#3B82F6" opacity="0.15"/><rect x="175" y="35" width="110" height="20" rx="3" fill="#3B82F6" opacity="0.3"/><circle cx="230" cy="60" r="15" stroke="#3B82F6" stroke-width="2" fill="none"/><path d="M230 50 L230 60 L240 70" stroke="#3B82F6" stroke-width="2" fill="none"/><rect x="20" y="110" width="130" height="70" rx="4" fill="#3B82F6" opacity="0.15"/><rect x="30" y="120" width="50" height="50" rx="4" fill="#3B82F6" opacity="0.2"/><rect x="90" y="120" width="50" height="50" rx="4" fill="#10B981" opacity="0.2"/><rect x="165" y="110" width="130" height="70" rx="4" fill="#10B981" opacity="0.1"/><line x1="175" y1="120" x2="275" y2="120" stroke="#10B981" stroke-width="1" stroke-dasharray="3,3"/><line x1="175" y1="140" x2="260" y2="140" stroke="#10B981" stroke-width="1" stroke-dasharray="3,3"/><line x1="175" y1="160" x2="250" y2="160" stroke="#10B981" stroke-width="1" stroke-dasharray="3,3"/></svg>',
- 'Hi G & T Core, I''d like a live demo of the Healthcare Clinic Management System.', 10),
+INSERT INTO process_steps (division_id, step_number, title, description, details, display_order)
+SELECT d.id, 3, 'Design & Development', 'We build your solution using agile methodology with regular demos and feedback.', ARRAY['UI/UX design', 'Database design', 'Backend API development', 'Frontend development', 'Integration work', 'Regular sprint demos'], 3
+FROM divisions d WHERE d.slug = 'solutions'
+AND NOT EXISTS (SELECT 1 FROM process_steps WHERE division_id = d.id AND step_number = 3);
 
-('Logistics & Fleet Management Platform', 'Vehicle tracking, route optimization, driver management, fuel monitoring, maintenance scheduling, client portal, M-Pesa payments, analytics.',
- 'both', ARRAY['Python', 'FastAPI', 'Vue.js', 'PostgreSQL', 'PostGIS', 'M-Pesa API', 'Redis', 'Celery'],
- '<svg viewBox="0 0 320 200" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="10" y="10" width="300" height="180" rx="8" stroke="#3B82F6" stroke-width="2" fill="#0F172A"/><rect x="20" y="25" width="270" height="50" rx="4" fill="#3B82F6" opacity="0.1"/><rect x="30" y="35" width="250" height="30" rx="3" fill="#3B82F6" opacity="0.2"/><rect x="20" y="90" width="130" height="90" rx="4" fill="#10B981" opacity="0.15"/><circle cx="85" cy="135" r="25" stroke="#10B981" stroke-width="2" fill="none"/><circle cx="85" cy="135" r="12" stroke="#10B981" stroke-width="2" fill="none"/><line x1="85" y1="125" x2="85" y2="110" stroke="#10B981" stroke-width="2"/><line x1="85" y1="135" x2="100" y2="140" stroke="#10B981" stroke-width="2"/><rect x="165" y="90" width="130" height="90" rx="4" fill="#3B82F6" opacity="0.1"/><line x1="175" y1="105" x2="275" y2="105" stroke="#3B82F6" stroke-width="1" stroke-dasharray="3,3"/><line x1="175" y1="125" x2="260" y2="125" stroke="#3B82F6" stroke-width="1" stroke-dasharray="3,3"/><line x1="175" y1="145" x2="250" y2="145" stroke="#3B82F6" stroke-width="1" stroke-dasharray="3,3"/></svg>',
- 'Hi G & T Core, I''d like a live demo of the Logistics & Fleet Management Platform.', 11);
+INSERT INTO process_steps (division_id, step_number, title, description, details, display_order)
+SELECT d.id, 4, 'Testing & Quality Assurance', 'Comprehensive testing ensures reliability, security, and usability.', ARRAY['Unit & integration testing', 'User acceptance testing', 'Security testing', 'Performance testing', 'Cross-browser/device testing'], 4
+FROM divisions d WHERE d.slug = 'solutions'
+AND NOT EXISTS (SELECT 1 FROM process_steps WHERE division_id = d.id AND step_number = 4);
 
--- FAQs
-INSERT INTO faqs (question, answer, display_order) VALUES
-('How much does it cost?', 'It depends on features and deadline. You get a clear quote before work starts — no surprises.', 1),
-('How long does it take?', 'You get a timeline with your quote. Simple sites take 1–2 weeks; complex systems take 4–12 weeks depending on scope.', 2),
-('Can you integrate M-Pesa?', 'Yes, through the Daraja API, including STK Push for seamless mobile money checkout, B2C for payouts, and C2B for paybill/till number.', 3),
-('Will you do my final-year project for me?', 'No. We guide, review, and explain so you can build and defend it yourself. Check your university''s rules on outside help before engaging us.', 4),
-('What do business clients receive?', 'Source code, database SQL file, deployment setup, admin credentials, API documentation, and a live walkthrough so your team can run it independently.', 5),
-('Do you provide ongoing support after launch?', 'Yes. We offer monthly maintenance plans covering security updates, backups, monitoring, bug fixes, and feature enhancements. IT Support packages available.', 6),
-('What technologies do you use?', 'We work with PHP/Laravel, Python/Django/FastAPI, Node.js/Express, Java/Spring Boot, Vue.js, React, PostgreSQL, MySQL, MongoDB, Redis, Docker, and M-Pesa Daraja API.', 7),
-('Can you help with server setup and deployment?', 'Yes. We handle Linux server setup (Ubuntu/Debian), Nginx, Docker, SSL certificates, CI/CD pipelines, and cloud deployment (AWS, DigitalOcean, Linode).', 8);
+INSERT INTO process_steps (division_id, step_number, title, description, details, display_order)
+SELECT d.id, 5, 'Deployment & Handover', 'We deploy to your infrastructure and provide complete documentation and training.', ARRAY['Production deployment', 'Data migration', 'Administrator training', 'User guides', 'Source code handover', '30-day support'], 5
+FROM divisions d WHERE d.slug = 'solutions'
+AND NOT EXISTS (SELECT 1 FROM process_steps WHERE division_id = d.id AND step_number = 5);
 
--- Process Steps
-INSERT INTO process_steps (step_number, title, description, display_order) VALUES
-(1, 'Share Your Topic or Brief', 'Send your project title, proposal, or business goals. We listen, ask clarifying questions, and confirm scope.', 1),
-(2, 'Architecture & Quote', 'Get a timeline, feature breakdown, tech stack recommendation, and affordable student/SME quote. No hidden costs — everything is clear before work starts.', 2),
-(3, 'Build & Progress Demos', 'Regular previews keep you updated. Students build with our guidance — you write the code, we review and explain. Business clients get staged demos.', 3),
-(4, 'Testing & QA', 'We run unit tests, integration tests, security audits, and performance checks. Students get mock defense prep; businesses get UAT support.', 4),
-(5, 'Handover & Defense Prep', 'Businesses get source code, SQL file, deployment setup, API docs, and walkthrough. Students get deployment help, code review, and mock defense sessions.', 5);
+INSERT INTO process_steps (division_id, step_number, title, description, details, display_order)
+SELECT d.id, 6, 'Maintenance & Support', 'Ongoing support, updates, and enhancements as your business evolves.', ARRAY['Monitoring & alerting', 'Security updates', 'Performance optimization', 'Feature enhancements', 'SLA-based support', 'Quarterly reviews'], 6
+FROM divisions d WHERE d.slug = 'solutions'
+AND NOT EXISTS (SELECT 1 FROM process_steps WHERE division_id = d.id AND step_number = 6);
+
+-- ========================================
+-- Process Steps: Academy
+-- ========================================
+INSERT INTO process_steps (division_id, step_number, title, description, details, display_order)
+SELECT d.id, 1, 'Skill Assessment', 'We evaluate your current skills, learning style, and goals to create a personalized plan.', ARRAY['Technical assessment', 'Goal setting', 'Learning style analysis', 'Timeline planning'], 1
+FROM divisions d WHERE d.slug = 'academy'
+AND NOT EXISTS (SELECT 1 FROM process_steps WHERE division_id = d.id AND step_number = 1);
+
+INSERT INTO process_steps (division_id, step_number, title, description, details, display_order)
+SELECT d.id, 2, 'Custom Curriculum', 'We design a structured learning path with milestones, projects, and resources.', ARRAY['Topic sequencing', 'Project selection', 'Resource curation', 'Milestone definition'], 2
+FROM divisions d WHERE d.slug = 'academy'
+AND NOT EXISTS (SELECT 1 FROM process_steps WHERE division_id = d.id AND step_number = 2);
+
+INSERT INTO process_steps (division_id, step_number, title, description, details, display_order)
+SELECT d.id, 3, 'Guided Learning', 'Weekly mentorship sessions with hands-on coding, code reviews, and problem-solving.', ARRAY['Live coding sessions', 'Code review & feedback', 'Debugging guidance', 'Best practices'], 3
+FROM divisions d WHERE d.slug = 'academy'
+AND NOT EXISTS (SELECT 1 FROM process_steps WHERE division_id = d.id AND step_number = 3);
+
+INSERT INTO process_steps (division_id, step_number, title, description, details, display_order)
+SELECT d.id, 4, 'Project Building', 'Apply your skills to real projects that build your portfolio and confidence.', ARRAY['Project planning', 'Architecture guidance', 'Implementation support', 'Deployment'], 4
+FROM divisions d WHERE d.slug = 'academy'
+AND NOT EXISTS (SELECT 1 FROM process_steps WHERE division_id = d.id AND step_number = 4);
+
+INSERT INTO process_steps (division_id, step_number, title, description, details, display_order)
+SELECT d.id, 5, 'Career Preparation', 'Portfolio review, interview preparation, and guidance on next steps.', ARRAY['Portfolio polish', 'Technical interview prep', 'LinkedIn/GitHub optimization', 'Job search strategy'], 5
+FROM divisions d WHERE d.slug = 'academy'
+AND NOT EXISTS (SELECT 1 FROM process_steps WHERE division_id = d.id AND step_number = 5);
+
+-- ========================================
+-- FAQs (idempotent: skips any question that already exists)
+-- ========================================
+
+-- General FAQs (division_id NULL)
+INSERT INTO faqs (division_id, question, answer, display_order)
+SELECT NULL::uuid, v.q, v.a, v.o
+FROM (VALUES
+  ('What is G&T Core?', 'G&T Core is a technology company based in Nairobi, Kenya, with two divisions: G&T Core Solutions (custom software development and IT consultancy for businesses) and G&T Core Academy (programming mentorship and technology education for students and aspiring developers).', 1),
+  ('Where are you located?', 'We are based in Nairobi, Kenya, and serve clients across Kenya and internationally through remote collaboration.', 2),
+  ('How can I contact you?', 'WhatsApp: +254 794 843 896 | Call: +254 734 994 754 | Email: hello@gandtcore.com. We respond within 24 hours on business days.', 3)
+) AS v(q, a, o)
+WHERE NOT EXISTS (SELECT 1 FROM faqs f WHERE f.division_id IS NULL AND f.question = v.q);
+
+-- Solutions FAQs
+INSERT INTO faqs (division_id, question, answer, display_order)
+SELECT d.id, v.q, v.a, v.o
+FROM divisions d,
+(VALUES
+  ('How much does a custom software project cost?', 'Cost depends on scope, complexity, and timeline. We provide a detailed proposal with fixed pricing after the discovery phase. Typical projects range from KES 150,000 for simple applications to KES 2,000,000+ for enterprise systems.', 10),
+  ('How long does development take?', 'Simple web applications: 4-8 weeks. Complex business systems: 3-6 months. We provide a detailed timeline in the proposal after understanding your requirements.', 11),
+  ('Do you integrate M-Pesa?', 'Yes. We integrate M-Pesa Daraja API including STK Push (customer payments), B2C (payouts), and C2B (paybill/till). We have built multiple production systems with M-Pesa integration.', 12),
+  ('What technologies do you use?', 'We select the right tool for the job. Common choices: PHP/Laravel, Python/Django/FastAPI, Node.js/Express, Vue.js/React, PostgreSQL/MySQL, Docker, AWS/DigitalOcean.', 13),
+  ('Do you provide ongoing support?', 'Yes. We offer maintenance plans with SLAs covering security updates, monitoring, bug fixes, and feature enhancements. Support tiers available based on your needs.', 14),
+  ('Can you work with our existing team?', 'Absolutely. We can augment your team, work alongside your developers, or take full ownership of a project. We adapt to your workflow and tools.', 15)
+) AS v(q, a, o)
+WHERE d.slug = 'solutions'
+AND NOT EXISTS (SELECT 1 FROM faqs f WHERE f.division_id = d.id AND f.question = v.q);
+
+-- Academy FAQs
+INSERT INTO faqs (division_id, question, answer, display_order)
+SELECT d.id, v.q, v.a, v.o
+FROM divisions d,
+(VALUES
+  ('Do you do student assignments for them?', 'No. We provide mentorship, guidance, code reviews, and technical support so students can build and defend their own work. We uphold academic integrity.', 20),
+  ('What programming languages do you teach?', 'We cover JavaScript/TypeScript, PHP, Python, SQL, HTML/CSS, and frameworks like Laravel, Vue.js, React, Node.js, Django. The curriculum adapts to your goals.', 21),
+  ('How does mentorship work?', 'Weekly 1-on-1 video sessions (60-90 min) with hands-on coding, code reviews, project guidance, and career advice. Includes asynchronous support via chat.', 22),
+  ('Can you help with final year projects?', 'Yes. We mentor students through the entire process: topic selection, proposal, system design, implementation, testing, documentation, and defense preparation. You build it; we guide you.', 23),
+  ('What is the time commitment?', 'Typical mentorship: 1-2 sessions per week plus 5-10 hours of independent practice. Programs run 8-16 weeks depending on goals. Flexible scheduling available.', 24),
+  ('Do you offer certificates?', 'Yes. Students who complete our structured programs receive a certificate of completion detailing the skills and projects covered.', 25)
+) AS v(q, a, o)
+WHERE d.slug = 'academy'
+AND NOT EXISTS (SELECT 1 FROM faqs f WHERE f.division_id = d.id AND f.question = v.q);
+
+-- ========================================
+-- Team Members (placeholder - update with real data)
+-- ========================================
+INSERT INTO team_members (name, role, bio, display_order)
+SELECT 'Founder / Lead Developer', 'Founder & Lead Developer', 'Full-stack developer with 5+ years building custom software, web applications, and business systems for clients in Kenya and beyond. Passionate about clean code, practical solutions, and mentoring the next generation.', 1
+WHERE NOT EXISTS (SELECT 1 FROM team_members);
+
+-- ========================================
+-- Company Values (idempotent: skips titles that already exist)
+-- ========================================
+INSERT INTO company_values (title, description, icon_name, display_order)
+SELECT v.t, v.d, v.i, v.o
+FROM (VALUES
+  ('Practical Solutions', 'We build technology that solves real problems — not technology for technology''s sake. Every feature has a purpose.', 'target', 1),
+  ('Client Partnership', 'We work with you, not just for you. Your success is our success. We are invested in long-term relationships.', 'handshake', 2),
+  ('Continuous Learning', 'Technology evolves fast. We stay current so you don''t have to. We bring modern, proven approaches to every project.', 'book-open', 3),
+  ('Integrity First', 'We are honest about what is possible, what it costs, and how long it takes. No hidden surprises.', 'shield', 4),
+  ('Empowerment', 'Whether it is a business client or a student, our goal is to transfer knowledge and build capability, not create dependency.', 'users', 5),
+  ('Quality Craftsmanship', 'We take pride in clean code, thoughtful architecture, and polished user experiences. Details matter.', 'hammer', 6)
+) AS v(t, d, i, o)
+WHERE NOT EXISTS (SELECT 1 FROM company_values c WHERE c.title = v.t);

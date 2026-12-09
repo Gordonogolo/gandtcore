@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#0F172A">
-  <title id="page-title">G & T Core | Custom Software Systems & Web Applications</title>
+  <meta name="theme-color" content="#10B981">
+  <title id="page-title">G & T Core | Technology. Innovation. Digital Solutions.</title>
 
-  <!-- Open Graph (will be updated by JS) -->
+  <!-- Open Graph -->
   <meta property="og:type" content="website">
-  <meta property="og:title" id="og-title" content="G & T Core | Custom Software Systems & Web Applications">
-  <meta property="og:description" id="og-description" content="We build web applications, databases and M-Pesa platforms for businesses, and mentor final-year students from proposal to defense.">
+  <meta property="og:title" id="og-title" content="G & T Core | Technology. Innovation. Digital Solutions.">
+  <meta property="og:description" id="og-description" content="Smart technology solutions for modern businesses and practical technology learning for aspiring developers.">
   <meta property="og:image" content="assets/og-image.svg">
   <meta property="og:url" content="https://gandtcore.example.com/">
 
@@ -20,219 +20,320 @@
   <!-- Preconnect for web font -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
   <!-- Styles -->
   <link rel="stylesheet" href="styles.css">
 
-  <!-- LocalBusiness Structured Data (will be updated by JS) -->
+  <!-- LocalBusiness Structured Data -->
   <script type="application/ld+json" id="structured-data"></script>
 </head>
 <body>
   <!-- Skip Link -->
   <a href="#main" class="skip-link">Skip to main content</a>
 
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
   <!-- Sticky Navigation -->
   <nav class="nav" role="navigation" aria-label="Main navigation">
     <div class="nav-container">
-      <a href="#" class="nav-logo" aria-label="G & T Core Home">
-        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <a href="index.html" class="nav-brand" id="nav-brand">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
           <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
         </svg>
-        <span id="nav-brand">G &amp; T Core</span>
+        <span>G &amp; T Core</span>
       </a>
 
-      <button class="nav-toggle" aria-expanded="false" aria-controls="nav-menu" aria-label="Toggle menu">
-        <span class="hamburger" aria-hidden="true"></span>
+      <button class="nav-toggle" aria-expanded="false" aria-controls="nav-menu" aria-label="Toggle navigation menu">
+        <svg class="hamburger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+        <svg class="close-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
       </button>
 
-      <div class="nav-menu" id="nav-menu" role="menubar">
-        <a href="#services" class="nav-link" role="menuitem">Services</a>
-        <a href="#portfolio" class="nav-link" role="menuitem">Portfolio</a>
-        <a href="#process" class="nav-link" role="menuitem">Process</a>
-        <a href="#faq" class="nav-link" role="menuitem">FAQ</a>
-        <a href="#contact" class="nav-link" role="menuitem">Contact</a>
-        <a id="nav-cta" href="#" class="nav-cta" target="_blank" rel="noopener noreferrer" role="menuitem">Get a Quote</a>
-      </div>
+      <ul class="nav-menu" id="nav-menu" role="menubar">
+        <li role="none"><a href="index.html" class="nav-link" role="menuitem">Home</a></li>
+        <li role="none"><a href="solutions.html" class="nav-link" role="menuitem">Solutions</a></li>
+        <li role="none"><a href="academy.html" class="nav-link" role="menuitem">Academy</a></li>
+        <li role="none"><a href="portfolio.html" class="nav-link" role="menuitem">Portfolio</a></li>
+        <li role="none"><a href="about.html" class="nav-link" role="menuitem">About</a></li>
+        <li role="none"><a href="contact.html" class="nav-link" role="menuitem">Contact</a></li>
+      </ul>
     </div>
   </nav>
 
   <main id="main">
-    <!-- Hero Section -->
-    <section class="hero" aria-labelledby="hero-title">
-      <div class="hero-container">
-        <div class="hero-content">
-          <h1 id="hero-title">Loading...</h1>
-          <p class="hero-subheadline" id="hero-subheadline">Loading...</p>
-          <div class="hero-buttons">
-            <a id="hero-whatsapp" href="#" class="btn btn-primary" target="_blank" rel="noopener noreferrer">
-              <svg class="btn-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.466-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.672z"/>
-              </svg>
-              Chat on WhatsApp
+    <!-- HERO SECTION -->
+    <section class="hero" aria-labelledby="hero-title" data-division="solutions">
+      <div class="hero-content container">
+        <div class="hero-text reveal">
+          <span class="badge badge-primary" id="hero-label">G &amp; T Core</span>
+          <h1 id="hero-title" class="hero-title">Technology That Moves Your Business Forward.</h1>
+          <p class="hero-subtitle" id="hero-subheadline">We design and develop intelligent digital solutions that help businesses streamline operations, improve efficiency and grow with confidence.</p>
+          <div class="hero-actions">
+            <a href="solutions.html" class="btn btn-primary btn-lg" id="hero-cta-primary">
+              <span class="btn-text">Explore Business Solutions</span>
+              <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
             </a>
-            <a href="#portfolio" class="btn btn-secondary">Explore Portfolio</a>
+            <a href="portfolio.html" class="btn btn-outline btn-lg" id="hero-cta-secondary">
+              <span class="btn-text">View Our Work</span>
+              <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </a>
           </div>
-          <div class="trust-badges" aria-label="Trust indicators" id="trust-badges">
-            <!-- Populated by JS -->
+          <div class="hero-stats">
+            <div class="hero-stat">
+              <div class="hero-stat-value" id="stat-projects">50+</div>
+              <div class="hero-stat-label">Projects Delivered</div>
+            </div>
+            <div class="hero-stat">
+              <div class="hero-stat-value" id="stat-students">200+</div>
+              <div class="hero-stat-label">Students Mentored</div>
+            </div>
+            <div class="hero-stat">
+              <div class="hero-stat-value" id="stat-years">8+</div>
+              <div class="hero-stat-label">Years Experience</div>
+            </div>
           </div>
         </div>
-        <div class="hero-visual" aria-hidden="true">
-          <svg class="hero-illustration" viewBox="0 0 400 300" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect x="20" y="20" width="360" height="260" rx="12" stroke="#10B981" stroke-width="2" opacity="0.3"/>
-            <rect x="40" y="50" width="160" height="100" rx="8" fill="#10B981" opacity="0.2"/>
-            <rect x="220" y="50" width="140" height="100" rx="8" fill="#3B82F6" opacity="0.2"/>
-            <rect x="40" y="170" width="320" height="80" rx="8" fill="#10B981" opacity="0.1"/>
-            <line x1="60" y1="80" x2="180" y2="80" stroke="#10B981" stroke-width="2" stroke-dasharray="5,5"/>
-            <line x1="60" y1="105" x2="150" y2="105" stroke="#10B981" stroke-width="2" stroke-dasharray="5,5"/>
-            <line x1="240" y1="80" x2="340" y2="80" stroke="#3B82F6" stroke-width="2" stroke-dasharray="5,5"/>
-            <line x1="240" y1="105" x2="320" y2="105" stroke="#3B82F6" stroke-width="2" stroke-dasharray="5,5"/>
-            <circle cx="200" cy="150" r="30" stroke="#10B981" stroke-width="2" fill="none" opacity="0.5"/>
-            <path d="M200 130 L200 150 L215 165" stroke="#10B981" stroke-width="2" fill="none"/>
+        <div class="hero-visual reveal">
+          <svg viewBox="0 0 480 480" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+                <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#10B981" stroke-width="0.5" opacity="0.1"/>
+              </pattern>
+            </defs>
+            <rect width="480" height="480" fill="url(#grid)"/>
+            <circle cx="80" cy="80" r="60" fill="#10B981" opacity="0.05"/>
+            <circle cx="400" cy="400" r="100" fill="#3B82F6" opacity="0.05"/>
+            <rect x="140" y="320" width="160" height="160" rx="16" fill="#10B981" opacity="0.03" transform="rotate(-15 220 400)"/>
+            
+            <g transform="translate(240, 240)">
+              <rect x="-160" y="-110" width="320" height="220" rx="12" fill="#0F172A" stroke="#1E293B" stroke-width="2"/>
+              <rect x="-140" y="-90" width="280" height="180" rx="8" fill="#1E293B"/>
+              
+              <rect x="-140" y="-90" width="280" height="36" rx="8" fill="#334155"/>
+              <circle cx="-115" cy="-72" r="5" fill="#EF4444" opacity="0.3"/>
+              <circle cx="-100" cy="-72" r="5" fill="#F59E0B" opacity="0.3"/>
+              <circle cx="-85" cy="-72" r="5" fill="#10B981" opacity="0.3"/>
+              
+              <rect x="-125" y="-25" width="110" height="70" rx="8" fill="#10B981" opacity="0.15"/>
+              <text x="-70" y="18" fill="#10B981" font-size="10" font-family="system-ui" text-anchor="middle" font-weight="600">Revenue</text>
+              <text x="-70" y="35" fill="#10B981" font-size="18" font-family="system-ui" text-anchor="middle" font-weight="700">KES 2.4M</text>
+              
+              <rect x="15" y="-25" width="110" height="70" rx="8" fill="#3B82F6" opacity="0.15"/>
+              <text x="70" y="18" fill="#3B82F6" font-size="10" font-family="system-ui" text-anchor="middle" font-weight="600">Projects</text>
+              <text x="70" y="35" fill="#3B82F6" font-size="18" font-family="system-ui" text-anchor="middle" font-weight="700">47</text>
+              
+              <g transform="translate(-125, 65)">
+                <rect x="0" y="35" width="30" height="50" rx="3" fill="#10B981" opacity="0.3"/>
+                <rect x="42" y="15" width="30" height="70" rx="3" fill="#10B981" opacity="0.5"/>
+                <rect x="84" y="45" width="30" height="40" rx="3" fill="#10B981" opacity="0.2"/>
+                <rect x="126" y="5" width="30" height="80" rx="3" fill="#10B981"/>
+                <rect x="168" y="55" width="30" height="30" rx="3" fill="#10B981" opacity="0.4"/>
+                <rect x="210" y="25" width="30" height="60" rx="3" fill="#10B981" opacity="0.6"/>
+              </g>
+              
+              <rect x="-240" y="-110" width="70" height="220" rx="12" fill="#0F172A" stroke="#1E293B" stroke-width="2"/>
+              <circle cx="-205" cy="-78" r="15" fill="#10B981" opacity="0.15"/>
+              <circle cx="-205" cy="-78" r="10" fill="#10B981"/>
+              <circle cx="-205" cy="-78" r="5" fill="#0F172A"/>
+              
+              <rect x="-232" y="-22" width="54" height="36" rx="5" fill="#1E293B"/>
+              <rect x="-232" y="20" width="54" height="36" rx="5" fill="#1E293B"/>
+              <rect x="-232" y="62" width="54" height="36" rx="5" fill="#1E293B"/>
+            </g>
           </svg>
         </div>
       </div>
     </section>
 
-    <!-- Services Section -->
-    <section id="services" class="services" aria-labelledby="services-title">
+    <!-- DIVISION SELECTOR SECTION -->
+    <section class="section section-muted" aria-labelledby="division-title">
       <div class="container">
-        <header class="section-header">
-          <h2 id="services-title">What We Build</h2>
-          <p class="section-subheadline" id="services-subheadline">Loading...</p>
+        <header class="section-header reveal">
+          <span class="section-tag badge badge-primary">Our Divisions</span>
+          <h2 id="division-title" class="section-title">Choose Your Path</h2>
+          <p class="section-subtitle">G&T Core operates through two specialized divisions. Select the one that matches your needs.</p>
         </header>
-        <div class="services-grid" id="services-grid">
-          <!-- Populated by JS -->
+        
+        <div class="grid grid-2">
+          <!-- Solutions Card -->
+          <article class="card card-bordered division-card reveal" data-division="solutions" tabindex="0">
+            <div class="card-body" style="display: flex; flex-direction: column; height: 100%; padding: var(--space-8); text-align: center;">
+              <div class="division-icon" style="background: var(--color-primary-light); color: var(--color-primary); margin: 0 auto var(--space-5);">
+                <svg class="icon icon-xl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+              </div>
+              <span class="section-tag badge badge-primary">Commercial Division</span>
+              <h3 style="font-size: var(--text-2xl); font-weight: var(--font-bold); color: var(--color-gray-900); margin: var(--space-4) 0 var(--space-2);">G&amp;T Core Solutions</h3>
+              <p style="color: var(--color-gray-600); margin-bottom: var(--space-6); line-height: var(--leading-relaxed);">Smart Technology Solutions for Modern Businesses.</p>
+              <p style="color: var(--color-gray-600); margin-bottom: var(--space-6); line-height: var(--leading-relaxed);">Professional software development and IT solutions for businesses, startups and organizations. We build custom software, web applications, and business automation systems that solve real operational challenges.</p>
+              
+              <div class="division-features" style="justify-content: center;">
+                <span class="badge badge-primary">Custom Software</span>
+                <span class="badge badge-primary">Web Development</span>
+                <span class="badge badge-primary">Web Applications</span>
+                <span class="badge badge-primary">Business Automation</span>
+                <span class="badge badge-primary">Database Solutions</span>
+                <span class="badge badge-primary">IT Consultancy</span>
+              </div>
+              
+              <div style="margin-top: var(--space-6); padding-top: var(--space-6); border-top: 1px solid var(--color-gray-200);">
+                <div style="display: flex; align-items: center; justify-content: center; gap: var(--space-4); margin-bottom: var(--space-3); color: var(--color-gray-600); font-size: var(--text-sm);">
+                  <svg class="icon icon-sm icon-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+                  <span>Inventory &amp; POS Systems</span>
+                </div>
+                <div style="display: flex; align-items: center; justify-content: center; gap: var(--space-4); color: var(--color-gray-600); font-size: var(--text-sm);">
+                  <svg class="icon icon-sm icon-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+                  <span>School &amp; Hospital Management</span>
+                </div>
+              </div>
+              
+              <a href="solutions.html" class="division-cta" style="margin-top: auto;">
+                <span class="btn-text">Explore Solutions</span>
+                <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+              </a>
+            </div>
+          </article>
+          
+          <!-- Academy Card -->
+          <article class="card card-bordered division-card reveal" data-division="academy" tabindex="0" style="animation-delay: 100ms;">
+            <div class="card-body" style="display: flex; flex-direction: column; height: 100%; padding: var(--space-8); text-align: center;">
+              <div class="division-icon" style="background: var(--color-secondary-light); color: var(--color-secondary); margin: 0 auto var(--space-5);">
+                <svg class="icon icon-xl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+              </div>
+              <span class="section-tag badge badge-primary" style="background: var(--color-secondary-light); color: var(--color-secondary);">Educational Division</span>
+              <h3 style="font-size: var(--text-2xl); font-weight: var(--font-bold); color: var(--color-gray-900); margin: var(--space-4) 0 var(--space-2);">G&amp;T Core Academy</h3>
+              <p style="color: var(--color-gray-600); margin-bottom: var(--space-6); line-height: var(--leading-relaxed);">Learn. Build. Innovate.</p>
+              <p style="color: var(--color-gray-600); margin-bottom: var(--space-6); line-height: var(--leading-relaxed);">Practical technology learning, programming mentorship and technical guidance for students and aspiring developers. We help you build real skills through hands-on projects and expert mentorship.</p>
+              
+              <div class="division-features" style="justify-content: center;">
+                <span class="badge badge-secondary" style="background: var(--color-secondary-light); color: var(--color-secondary-dark);">Programming Mentorship</span>
+                <span class="badge badge-secondary" style="background: var(--color-secondary-light); color: var(--color-secondary-dark);">Web Development</span>
+                <span class="badge badge-secondary" style="background: var(--color-secondary-light); color: var(--color-secondary-dark);">Database Learning</span>
+                <span class="badge badge-secondary" style="background: var(--color-secondary-light); color: var(--color-secondary-dark);">Python Training</span>
+                <span class="badge badge-secondary" style="background: var(--color-secondary-light); color: var(--color-secondary-dark);">Project Guidance</span>
+                <span class="badge badge-secondary" style="background: var(--color-secondary-light); color: var(--color-secondary-dark);">Code Reviews</span>
+              </div>
+              
+              <div style="margin-top: var(--space-6); padding-top: var(--space-6); border-top: 1px solid var(--color-gray-200);">
+                <div style="display: flex; align-items: center; justify-content: center; gap: var(--space-4); margin-bottom: var(--space-3); color: var(--color-gray-600); font-size: var(--text-sm);">
+                  <svg class="icon icon-sm" style="color: var(--color-secondary);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                  <span>Final-Year Project Mentorship</span>
+                </div>
+                <div style="display: flex; align-items: center; justify-content: center; gap: var(--space-4); color: var(--color-gray-600); font-size: var(--text-sm);">
+                  <svg class="icon icon-sm" style="color: var(--color-secondary);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                  <span>Career Preparation</span>
+                </div>
+              </div>
+              
+              <a href="academy.html" class="division-cta" style="margin-top: auto; color: var(--color-secondary);">
+                <span class="btn-text">Explore Academy</span>
+                <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+              </a>
+            </div>
+          </article>
         </div>
       </div>
     </section>
 
-    <!-- Portfolio Section -->
-    <section id="portfolio" class="portfolio" aria-labelledby="portfolio-title">
+    <!-- FEATURED SERVICES PREVIEW (Solutions) -->
+    <section id="services-preview" class="section" aria-labelledby="services-preview-title" data-division="solutions">
       <div class="container">
-        <header class="section-header">
-          <h2 id="portfolio-title">Selected Work</h2>
-          <p class="section-subheadline" id="portfolio-subheadline">Loading...</p>
+        <header class="section-header reveal">
+          <span class="section-tag badge badge-primary">G&amp;T Core Solutions</span>
+          <h2 id="services-preview-title" class="section-title">Our Core Services</h2>
+          <p class="section-subtitle">Comprehensive technology solutions designed around your business needs.</p>
         </header>
-
-        <div class="portfolio-filters" role="tablist" aria-label="Filter projects" id="portfolio-filters">
+        
+        <div class="services-grid" id="services-grid" role="list">
           <!-- Populated by JS -->
         </div>
-
-        <div class="portfolio-grid" id="portfolio-grid" role="tabpanel">
-          <!-- Populated by JS -->
-        </div>
-      </div>
-    </section>
-
-    <!-- Process Section -->
-    <section id="process" class="process" aria-labelledby="process-title">
-      <div class="container">
-        <header class="section-header">
-          <h2 id="process-title">How It Works</h2>
-          <p class="section-subheadline" id="process-subheadline">Loading...</p>
-        </header>
-        <ol class="process-steps" id="process-steps">
-          <!-- Populated by JS -->
-        </ol>
-      </div>
-    </section>
-
-    <!-- FAQ Section -->
-    <section id="faq" class="faq" aria-labelledby="faq-title">
-      <div class="container">
-        <header class="section-header">
-          <h2 id="faq-title">Frequently Asked Questions</h2>
-          <p class="section-subheadline" id="faq-subheadline">Loading...</p>
-        </header>
-        <div class="faq-list" id="faq-list">
-          <!-- Populated by JS -->
+        
+        <div class="section-cta reveal" style="text-align: center; margin-top: var(--space-10);">
+          <a href="solutions.html" class="btn btn-outline btn-lg">
+            <span class="btn-text">View All Services</span>
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </a>
         </div>
       </div>
     </section>
 
-    <!-- Contact Section -->
-    <section id="contact" class="contact" aria-labelledby="contact-title">
+    <!-- PORTFOLIO PREVIEW -->
+    <section id="portfolio-preview" class="section section-muted" aria-labelledby="portfolio-preview-title">
       <div class="container">
-        <header class="section-header">
-          <h2 id="contact-title">Start a Conversation</h2>
-          <p class="section-subheadline" id="contact-subheadline">Loading...</p>
+        <header class="section-header reveal">
+          <span class="section-tag badge badge-primary">Our Work</span>
+          <h2 id="portfolio-preview-title" class="section-title">Selected Projects</h2>
+          <p class="section-subtitle">Real solutions delivering measurable results for businesses and learners.</p>
         </header>
+        
+        <div class="portfolio-tabs" role="tablist" aria-label="Project filters">
+          <button role="tab" class="tab active" data-filter="all" aria-selected="true">All</button>
+          <button role="tab" class="tab" data-filter="solutions" aria-selected="false">Business</button>
+          <button role="tab" class="tab" data-filter="academy" aria-selected="false">Academy</button>
+        </div>
+        
+        <div class="portfolio-grid" id="portfolio-grid" role="tabpanel" aria-label="Portfolio projects">
+          <!-- Populated by JS -->
+        </div>
+        
+        <div class="section-cta reveal" style="text-align: center; margin-top: var(--space-10);">
+          <a href="portfolio.html" class="btn btn-primary btn-lg">
+            <span class="btn-text">View All Projects</span>
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </a>
+        </div>
+      </div>
+    </section>
 
-        <div class="contact-grid">
-          <!-- Contact Info -->
-          <div class="contact-info" id="contact-info">
+    <!-- HOW WE WORK PREVIEW -->
+    <section id="process-preview" class="section" aria-labelledby="process-preview-title" data-division="solutions">
+      <div class="container">
+        <header class="section-header reveal">
+          <span class="section-tag badge badge-primary">Our Process</span>
+          <h2 id="process-preview-title" class="section-title">How We Work</h2>
+          <p class="section-subtitle">A proven methodology for delivering successful technology projects.</p>
+        </header>
+        
+        <div class="process-timeline" role="list" aria-label="Process steps">
+          <ol id="process-steps" class="process-steps-list">
             <!-- Populated by JS -->
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA SECTION -->
+    <section class="section" style="background: linear-gradient(135deg, var(--color-gray-900), var(--color-gray-800)); color: var(--color-white);" data-division="solutions">
+      <div class="container">
+        <div class="cta-card reveal" style="max-width: 48rem; margin: 0 auto; text-align: center;">
+          <h2 style="font-size: clamp(var(--text-3xl), 5vw, var(--text-5xl)); font-weight: var(--font-bold); line-height: var(--leading-tight); margin-bottom: var(--space-5);">Ready to Start Your Project?</h2>
+          <p style="font-size: var(--text-lg); color: var(--color-gray-300); margin-bottom: var(--space-8); line-height: var(--leading-relaxed);">Let's discuss how G&T Core can help your business grow with technology. No obligation, just a conversation.</p>
+          <div style="display: flex; flex-wrap: wrap; gap: var(--space-4); justify-content: center;">
+            <a href="contact.html" class="btn btn-primary btn-xl" style="background: var(--color-primary); border-color: var(--color-primary);">
+              <span class="btn-text">Discuss Your Project</span>
+              <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </a>
+            <a href="https://wa.me/254794843896?text=Hi%20G%20%26%20T%20Core%2C%20I%27d%20like%20to%20discuss%20a%20project." class="btn btn-secondary btn-xl" style="border-color: var(--color-white); color: var(--color-white);" target="_blank" rel="noopener noreferrer">
+              <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+              <span class="btn-text">Chat on WhatsApp</span>
+            </a>
           </div>
-
-          <!-- Contact Form -->
-          <form id="contact-form" class="contact-form" novalidate>
-            <input type="hidden" name="access_key" value="YOUR_WEB3FORMS_ACCESS_KEY">
-            <input type="hidden" name="subject" value="New Inquiry from G & T Core Website">
-            <input type="hidden" name="bot_check" class="honeypot" tabindex="-1" autocomplete="off">
-
-            <div class="form-group">
-              <label for="name">Name <span class="required" aria-hidden="true">*</span></label>
-              <input type="text" id="name" name="name" required autocomplete="name" aria-required="true" aria-describedby="name-error">
-              <span id="name-error" class="error-message" aria-live="polite"></span>
-            </div>
-
-            <div class="form-group">
-              <label for="phone">Phone / WhatsApp <span class="required" aria-hidden="true">*</span></label>
-              <input type="tel" id="phone" name="phone" required autocomplete="tel" aria-required="true" aria-describedby="phone-error" placeholder="+254 7XX XXX XXX">
-              <span id="phone-error" class="error-message" aria-live="polite"></span>
-            </div>
-
-            <div class="form-group">
-              <label for="service">Service Type <span class="required" aria-hidden="true">*</span></label>
-              <select id="service" name="service" required aria-required="true" aria-describedby="service-error">
-                <option value="">Select a service</option>
-                <!-- Populated by JS from services -->
-              </select>
-              <span id="service-error" class="error-message" aria-live="polite"></span>
-            </div>
-
-            <div class="form-group">
-              <label for="deadline">Deadline (optional)</label>
-              <input type="date" id="deadline" name="deadline" autocomplete="off">
-            </div>
-
-            <div class="form-group">
-              <label for="message">Project Description <span class="required" aria-hidden="true">*</span></label>
-              <textarea id="message" name="message" rows="5" required aria-required="true" aria-describedby="message-error" placeholder="Describe your project, goals, features needed, or paste your proposal title..."></textarea>
-              <span id="message-error" class="error-message" aria-live="polite"></span>
-            </div>
-
-            <div class="form-actions">
-              <button type="submit" class="btn btn-primary btn-submit" disabled>
-                <span class="btn-text">Send Inquiry</span>
-                <span class="btn-loader" aria-hidden="true">
-                  <svg class="spinner" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-dasharray="31.4 31.4" aria-hidden="true"/>
-                  </svg>
-                </span>
-              </button>
-              <button type="button" class="btn btn-secondary btn-whatsapp-form" id="whatsapp-form-btn">
-                <svg class="btn-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.466-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.672z"/>
-                </svg>
-                Send via WhatsApp
-              </button>
-            </div>
-
-            <div id="form-status" class="form-status" aria-live="polite" hidden></div>
-          </form>
         </div>
       </div>
     </section>
   </main>
 
   <!-- Floating WhatsApp Button -->
-  <a id="fab" href="#" class="fab" target="_blank" rel="noopener noreferrer" aria-label="Chat with G & T Core on WhatsApp">
-    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.466-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.672z"/>
-    </svg>
-    <span class="fab-tooltip">Chat with G &amp; T Core</span>
+  <a id="fab" href="https://wa.me/254794843896?text=Hi%20G%20%26%20T%20Core%2C%20I%27d%20like%20to%20inquire%20about%20your%20services." class="fab" target="_blank" rel="noopener noreferrer" aria-label="Chat with G &amp; T Core on WhatsApp">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+    <span class="fab-tooltip">Chat on WhatsApp</span>
   </a>
 
   <!-- Footer -->
@@ -240,31 +341,43 @@
     <div class="container">
       <div class="footer-grid">
         <div class="footer-brand">
-          <a href="#" class="footer-logo" aria-label="G & T Core Home">
-            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-              <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
-            </svg>
-            <span id="footer-brand">G &amp; T Core</span>
-          </a>
-          <p id="footer-tagline">Loading...</p>
+          <a href="index.html" class="footer-logo" id="footer-brand">G & T Core</a>
+          <p id="footer-tagline">Technology. Innovation. Digital Solutions.</p>
+          <div class="footer-social">
+            <a href="https://wa.me/254794843896" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></a>
+            <a href="https://github.com/Gordonogolo" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg></a>
+            <a href="https://linkedin.com/in/gordon-ogolo" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg></a>
+          </div>
         </div>
         <nav class="footer-nav" aria-label="Footer navigation">
           <h4>Quick Links</h4>
           <ul>
-            <li><a href="#services">Services</a></li>
-            <li><a href="#portfolio">Portfolio</a></li>
-            <li><a href="#process">Process</a></li>
-            <li><a href="#faq">FAQ</a></li>
-            <li><a href="#contact">Contact</a></li>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="solutions.html">Business Solutions</a></li>
+            <li><a href="academy.html">Academy</a></li>
+            <li><a href="portfolio.html">Portfolio</a></li>
+            <li><a href="about.html">About Us</a></li>
+            <li><a href="contact.html">Contact</a></li>
+          </ul>
+        </nav>
+        <nav class="footer-nav" aria-label="Solutions navigation">
+          <h4>Solutions</h4>
+          <ul>
+            <li><a href="solutions.html#custom-software">Custom Software</a></li>
+            <li><a href="solutions.html#web-development">Web Development</a></li>
+            <li><a href="solutions.html#web-applications">Web Applications</a></li>
+            <li><a href="solutions.html#business-automation">Business Automation</a></li>
+            <li><a href="solutions.html#database-solutions">Database Solutions</a></li>
+            <li><a href="solutions.html#it-consultancy">IT Consultancy</a></li>
           </ul>
         </nav>
         <div class="footer-contact" id="footer-contact">
-          <h4>Contact</h4>
           <!-- Populated by JS -->
         </div>
       </div>
       <div class="footer-bottom">
-        <p>&copy; <span id="year"></span> G &amp; T Core. All rights reserved.</p>
+        <p>&copy; <span id="year"></span> G & T Core. All rights reserved.</p>
+        <p style="font-size: var(--text-sm); color: var(--color-gray-500);">Built with vanilla HTML, CSS &amp; JS &bull; Powered by Supabase</p>
       </div>
     </div>
   </footer>

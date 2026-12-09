@@ -1,14 +1,16 @@
 // ========================================
 // G & T Core Admin Panel - Supabase Integration
+// New Two-Division Architecture
 // ========================================
 
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
 // ========================================
-// CONFIGURATION - REPLACE WITH YOUR VALUES
+// CONFIGURATION
 // ========================================
 const SUPABASE_URL = 'https://uhejuoltkljshgqdbwsf.supabase.co';
-const SUPABASE_ANON_KEY = 'sb_publishable_EgfQQg39ld-FnLB4m6hWCA_zcUkLRFh';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVoZWp1bHRrbGpzZ2hxZGJ3c2YiLCJyb2xlIjoiYW5vbiIsImlhdCI6MTc5NjY2MDQxMiwiZXhwIjoyMTEyMjM2NDEyfQ.IQGnCYHEO4Jw4ta2sfkuIVY0z_eR3Q7PR3CT9XkqNfk';
+
 const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 // ========================================
@@ -65,7 +67,6 @@ const formatTags = (tags) => {
 const openModal = (id) => {
   $(`#${id}`).classList.add('open');
   document.body.style.overflow = 'hidden';
-  // Focus first input
   setTimeout(() => $(`#${id} input, #${id} textarea, #${id} select`)?.focus(), 100);
 };
 
@@ -101,7 +102,6 @@ async function checkAuth() {
   const { data: { session } } = await supabase.auth.getSession();
   if (session) {
     currentUser = session.user;
-    // Check if user has admin role
     const role = session.user.app_metadata?.role;
     if (role !== 'admin') {
       await supabase.auth.signOut();
@@ -167,14 +167,21 @@ async function fetchTable(table, options = {}) {
 
 async function loadAllData() {
   await Promise.all([
+    loadDivisions(),
     loadServices(),
     loadProjects(),
-    loadTechnologies(),
+    loadProcessSteps(),
     loadFAQs(),
-    loadProcess(),
-    loadContact(),
-    loadSettings()
+    loadTeamMembers(),
+    loadCompanyValues(),
+    loadContactInfo(),
+    loadSiteSettings()
   ]);
+}
+
+async function loadDivisions() {
+  const data = await fetchTable('divisions', { order: { column: 'display_order' } });
+  renderTable('divisions-tbody', data, renderDivisionRow);
 }
 
 async function loadServices() {
@@ -187,9 +194,9 @@ async function loadProjects() {
   renderTable('projects-tbody', data, renderProjectRow);
 }
 
-async function loadTechnologies() {
-  const data = await fetchTable('technologies', { order: { column: 'display_order' } });
-  renderTable('technologies-tbody', data, renderTechnologyRow);
+async function loadProcessSteps() {
+  const data = await fetchTable('process_steps', { order: { column: 'display_order' } });
+  renderTable('process-tbody', data, renderProcessRow);
 }
 
 async function loadFAQs() {
@@ -197,12 +204,17 @@ async function loadFAQs() {
   renderTable('faqs-tbody', data, renderFAQRow);
 }
 
-async function loadProcess() {
-  const data = await fetchTable('process_steps', { order: { column: 'display_order' } });
-  renderTable('process-tbody', data, renderProcessRow);
+async function loadTeamMembers() {
+  const data = await fetchTable('team_members', { order: { column: 'display_order' } });
+  renderTable('team-tbody', data, renderTeamRow);
 }
 
-async function loadContact() {
+async function loadCompanyValues() {
+  const data = await fetchTable('company_values', { order: { column: 'display_order' } });
+  renderTable('values-tbody', data, renderValueRow);
+}
+
+async function loadContactInfo() {
   const { data, error } = await supabase.from('contact_info').select('*').single();
   if (error && error.code !== 'PGRST116') throw error;
   if (data) {
@@ -211,17 +223,21 @@ async function loadContact() {
     $('#contact-location').value = data.location || '';
     $('#contact-hours').value = data.hours || '';
     $('#contact-msg').value = data.whatsapp_default_message || '';
+    $('#contact-email').value = data.email || '';
   }
 }
 
-async function loadSettings() {
+async function loadSiteSettings() {
   const { data, error } = await supabase.from('site_settings').select('*').single();
   if (error && error.code !== 'PGRST116') throw error;
   if (data) {
     $('#setting-name').value = data.site_name || '';
-    $('#setting-tagline').value = data.tagline || '';
+    $('#setting-tagline').value = data.parent_tagline || '';
     $('#setting-hero-headline').value = data.hero_headline || '';
     $('#setting-hero-sub').value = data.hero_subheadline || '';
+    $('#setting-meta-title').value = data.meta_title || '';
+    $('#setting-meta-description').value = data.meta_description || '';
+    $('#setting-og-image').value = data.og_image || '';
   }
 }
 
@@ -246,13 +262,38 @@ function renderTable(tbodyId, data, rowRenderer) {
   tbody.innerHTML = data.map(rowRenderer).join('');
 }
 
+function renderDivisionRow(d) {
+  return `
+    <tr data-id="${d.id}">
+      <td class="cell-title">${escapeHtml(d.name)}</td>
+      <td><code style="color:#93C5FD; font-size:12px;">${escapeHtml(d.slug)}</code></td>
+      <td><span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:16px;height:16px;border-radius:4px;background:${escapeHtml(d.color_hex)};border:1px solid #E5E7EB;"></span>${escapeHtml(d.color_hex)}</span></td>
+      <td>${formatTags(d.features)}</td>
+      <td>${d.display_order}</td>
+      <td><span class="status-badge ${d.is_active ? 'active' : 'inactive'}">${d.is_active ? 'Active' : 'Inactive'}</span></td>
+      <td>
+        <div class="cell-actions">
+          <button class="btn-icon edit-btn" data-id="${d.id}" data-table="division" aria-label="Edit ${escapeHtml(d.name)}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          </button>
+          <button class="btn-icon delete-btn" data-id="${d.id}" data-table="division" aria-label="Delete ${escapeHtml(d.name)}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+          </button>
+        </div>
+      </td>
+    </tr>
+  `;
+}
+
 function renderServiceRow(s) {
+  const div = window.allDivisions?.find(d => d.id === s.division_id);
   return `
     <tr data-id="${s.id}">
       <td class="cell-title">${escapeHtml(s.title)}</td>
-      <td><code style="color:#93C5FD; font-size:12px;">${escapeHtml(s.form_value)}</code></td>
+      <td>${div ? `<span class="badge badge-primary">${escapeHtml(div.name)}</span>` : '—'}</td>
+      <td><code style="color:#93C5FD; font-size:12px;">${escapeHtml(s.slug)}</code></td>
       <td>${formatTags(s.features)}</td>
-      <td><code style="color:#64748B; font-size:11px;">${escapeHtml(s.icon_name || '—')}</code></td>
+      <td>${formatTags(s.examples)}</td>
       <td>${s.display_order}</td>
       <td><span class="status-badge ${s.is_active ? 'active' : 'inactive'}">${s.is_active ? 'Active' : 'Inactive'}</span></td>
       <td>
@@ -270,13 +311,14 @@ function renderServiceRow(s) {
 }
 
 function renderProjectRow(p) {
-  const catLabels = { student: 'Student', ecommerce: 'E-Commerce', both: 'Both' };
-  const catColors = { student: 'tag-emerald', ecommerce: 'tag-blue', both: '' };
+  const div = window.allDivisions?.find(d => d.id === p.division_id);
+  const statusLabels = { 'completed': 'Completed', 'in-progress': 'In Progress', 'demo': 'Demo Project' };
   return `
     <tr data-id="${p.id}">
       <td class="cell-title">${escapeHtml(p.title)}</td>
-      <td><span class="tag ${catColors[p.category]}">${catLabels[p.category]}</span></td>
-      <td>${formatTags(p.tags)}</td>
+      <td>${div ? `<span class="badge badge-primary">${escapeHtml(div.name)}</span>` : '—'}</td>
+      <td><span class="tag">${escapeHtml(p.category)}</span></td>
+      <td><span class="status-badge ${p.project_status === 'completed' ? 'active' : p.project_status === 'in-progress' ? 'pending' : 'inactive'}">${statusLabels[p.project_status] || p.project_status}</span></td>
       <td>${p.display_order}</td>
       <td><span class="status-badge ${p.is_active ? 'active' : 'inactive'}">${p.is_active ? 'Active' : 'Inactive'}</span></td>
       <td>
@@ -293,20 +335,22 @@ function renderProjectRow(p) {
   `;
 }
 
-function renderTechnologyRow(t) {
-  const catLabels = { backend: 'Backend', frontend: 'Frontend', database: 'Database', mobile: 'Mobile', devops: 'DevOps', api: 'API', other: 'Other' };
+function renderProcessRow(p) {
+  const div = window.allDivisions?.find(d => d.id === p.division_id);
   return `
-    <tr data-id="${t.id}">
-      <td class="cell-title">${escapeHtml(t.name)}</td>
-      <td><span class="tag">${catLabels[t.category] || t.category}</span></td>
-      <td>${t.display_order}</td>
-      <td><span class="status-badge ${t.is_active ? 'active' : 'inactive'}">${t.is_active ? 'Active' : 'Inactive'}</span></td>
+    <tr data-id="${p.id}">
+      <td>${div ? `<span class="badge badge-primary">${escapeHtml(div.name)}</span>` : '—'}</td>
+      <td><strong style="color:#10B981;">${p.step_number}</strong></td>
+      <td class="cell-title">${escapeHtml(p.title)}</td>
+      <td style="max-width: 400px;">${escapeHtml(p.description)}</td>
+      <td>${p.display_order}</td>
+      <td><span class="status-badge ${p.is_active ? 'active' : 'inactive'}">${p.is_active ? 'Active' : 'Inactive'}</span></td>
       <td>
         <div class="cell-actions">
-          <button class="btn-icon edit-btn" data-id="${t.id}" data-table="technology" aria-label="Edit ${escapeHtml(t.name)}">
+          <button class="btn-icon edit-btn" data-id="${p.id}" data-table="process" aria-label="Edit step ${p.step_number}">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
           </button>
-          <button class="btn-icon delete-btn" data-id="${t.id}" data-table="technology" aria-label="Delete ${escapeHtml(t.name)}">
+          <button class="btn-icon delete-btn" data-id="${p.id}" data-table="process" aria-label="Delete step ${p.step_number}">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
           </button>
         </div>
@@ -316,9 +360,11 @@ function renderTechnologyRow(t) {
 }
 
 function renderFAQRow(f) {
+  const div = window.allDivisions?.find(d => d.id === f.division_id);
   return `
     <tr data-id="${f.id}">
       <td class="cell-title" style="max-width: 500px;">${escapeHtml(f.question)}</td>
+      <td>${div ? `<span class="badge badge-primary">${escapeHtml(div.name)}</span>` : '—'}</td>
       <td>${f.display_order}</td>
       <td><span class="status-badge ${f.is_active ? 'active' : 'inactive'}">${f.is_active ? 'Active' : 'Inactive'}</span></td>
       <td>
@@ -335,20 +381,42 @@ function renderFAQRow(f) {
   `;
 }
 
-function renderProcessRow(p) {
+function renderTeamRow(t) {
   return `
-    <tr data-id="${p.id}">
-      <td><strong style="color:#10B981;">${p.step_number}</strong></td>
-      <td class="cell-title">${escapeHtml(p.title)}</td>
-      <td style="max-width: 400px;">${escapeHtml(p.description)}</td>
-      <td>${p.display_order}</td>
-      <td><span class="status-badge ${p.is_active ? 'active' : 'inactive'}">${p.is_active ? 'Active' : 'Inactive'}</span></td>
+    <tr data-id="${t.id}">
+      <td class="cell-title">${escapeHtml(t.name)}</td>
+      <td>${escapeHtml(t.role)}</td>
+      <td><img src="${escapeHtml(t.photo_url)}" alt="" style="width:40px;height:40px;border-radius:50%;object-fit:cover;" onerror="this.style.display='none'"></td>
+      <td>${formatTags(t.specialties)}</td>
+      <td>${t.display_order}</td>
+      <td><span class="status-badge ${t.is_active ? 'active' : 'inactive'}">${t.is_active ? 'Active' : 'Inactive'}</span></td>
       <td>
         <div class="cell-actions">
-          <button class="btn-icon edit-btn" data-id="${p.id}" data-table="process" aria-label="Edit step ${p.step_number}">
+          <button class="btn-icon edit-btn" data-id="${t.id}" data-table="team" aria-label="Edit ${escapeHtml(t.name)}">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
           </button>
-          <button class="btn-icon delete-btn" data-id="${p.id}" data-table="process" aria-label="Delete step ${p.step_number}">
+          <button class="btn-icon delete-btn" data-id="${t.id}" data-table="team" aria-label="Delete ${escapeHtml(t.name)}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+          </button>
+        </div>
+      </td>
+    </tr>
+  `;
+}
+
+function renderValueRow(v) {
+  return `
+    <tr data-id="${v.id}">
+      <td class="cell-title">${escapeHtml(v.title)}</td>
+      <td style="max-width: 400px;">${escapeHtml(v.description)}</td>
+      <td>${v.display_order}</td>
+      <td><span class="status-badge ${v.is_active ? 'active' : 'inactive'}">${v.is_active ? 'Active' : 'Inactive'}</span></td>
+      <td>
+        <div class="cell-actions">
+          <button class="btn-icon edit-btn" data-id="${v.id}" data-table="value" aria-label="Edit ${escapeHtml(v.title)}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          </button>
+          <button class="btn-icon delete-btn" data-id="${v.id}" data-table="value" aria-label="Delete ${escapeHtml(v.title)}">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
           </button>
         </div>
@@ -385,7 +453,7 @@ function getFormData(form) {
   const fd = new FormData(form);
   const data = {};
   for (const [key, value] of fd.entries()) {
-    if (key === 'features') {
+    if (key === 'features' || key === 'examples' || key === 'specialties') {
       data[key] = value.split('\n').map(s => s.trim()).filter(Boolean);
     } else if (key === 'tags') {
       data[key] = value.split(',').map(s => s.trim()).filter(Boolean);
@@ -397,9 +465,7 @@ function getFormData(form) {
       data[key] = value;
     }
   }
-  // The id is tracked in currentEditId. A blank id breaks "Add".
   delete data.id;
-  // Unticked checkboxes are left out of FormData, so read the box itself
   const active = form.querySelector('[name="is_active"]');
   if (active) data.is_active = active.checked;
   return data;
@@ -421,7 +487,6 @@ function populateForm(form, data) {
     }
   }
   
-  // Special handling for tags
   if (data.tags && form.id === 'form-project') {
     renderTags(data.tags);
   }
@@ -438,10 +503,8 @@ function renderTags(tags) {
   const input = $('#project-tag-input');
   const hidden = $('#project-tags-hidden');
   
-  // Remove existing chips
   container.querySelectorAll('.tag-chip').forEach(el => el.remove());
   
-  // Add chips
   tags.forEach(tag => {
     const chip = document.createElement('span');
     chip.className = 'tag-chip';
@@ -495,11 +558,13 @@ $('#project-svg')?.addEventListener('input', (e) => {
 // MODAL MANAGEMENT
 // ========================================
 const modals = {
+  division: { modal: 'modal-division', form: 'form-division', table: 'divisions', loadFn: loadDivisions },
   service: { modal: 'modal-service', form: 'form-service', table: 'services', loadFn: loadServices },
   project: { modal: 'modal-project', form: 'form-project', table: 'projects', loadFn: loadProjects },
-  technology: { modal: 'modal-technology', form: 'form-technology', table: 'technologies', loadFn: loadTechnologies },
+  process: { modal: 'modal-process', form: 'form-process', table: 'process_steps', loadFn: loadProcessSteps },
   faq: { modal: 'modal-faq', form: 'form-faq', table: 'faqs', loadFn: loadFAQs },
-  process: { modal: 'modal-process', form: 'form-process', table: 'process_steps', loadFn: loadProcess }
+  team: { modal: 'modal-team', form: 'form-team', table: 'team_members', loadFn: loadTeamMembers },
+  value: { modal: 'modal-value', form: 'form-value', table: 'company_values', loadFn: loadCompanyValues }
 };
 
 function openAddModal(type) {
@@ -568,7 +633,6 @@ async function confirmDelete(type, id) {
 // ========================================
 // CONTACT & SETTINGS FORMS
 // ========================================
-// These tables hold one row: update it if it exists
 async function saveSingleRow(table, values) {
   const { data, error } = await supabase.from(table).select('id').limit(1).maybeSingle();
   if (error) throw error;
@@ -692,7 +756,7 @@ async function init() {
   `;
   document.head.appendChild(style);
   
-  // Connect the login form first, so it works on every visit and after Sign Out
+  // Connect the login form
   $('#login-form')?.addEventListener('submit', async (e) => {
     e.preventDefault();
     const btn = e.target.querySelector('button[type="submit"]');

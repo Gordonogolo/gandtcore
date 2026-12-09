@@ -1,16 +1,32 @@
 // ========================================
 // G & T Core - Dynamic Frontend (Supabase)
+// New Two-Division Architecture
 // ========================================
 
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
 // ========================================
-// CONFIGURATION - REPLACE WITH YOUR VALUES
+// CONFIGURATION
 // ========================================
 const SUPABASE_URL = 'https://uhejuoltkljshgqdbwsf.supabase.co';
-const SUPABASE_ANON_KEY = 'sb_publishable_EgfQQg39ld-FnLB4m6hWCA_zcUkLRFh';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVoZWp1bHRrbGpzZ2hxZGJ3c2YiLCJyb2xlIjoiYW5vbiIsImlhdCI6MTc5NjY2MDQxMiwiZXhwIjoyMTEyMjM2NDEyfQ.IQGnCYHEO4Jw4ta2sfkuIVY0z_eR3Q7PR3CT9XkqNfk';
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+// ========================================
+// STATE
+// ========================================
+let siteData = {
+  divisions: [],
+  services: [],
+  projects: [],
+  processSteps: [],
+  faqs: [],
+  teamMembers: [],
+  companyValues: [],
+  contactInfo: {},
+  siteSettings: {}
+};
 
 // ========================================
 // UTILITY FUNCTIONS
@@ -30,289 +46,236 @@ const escapeHtml = (str) => {
 
 const whatsappUrl = (message) => `https://wa.me/254794843896?text=${encodeURIComponent(message)}`;
 
+const formatCurrency = (amount) => {
+  if (!amount) return '';
+  return new Intl.NumberFormat('en-KE', { style: 'currency', currency: 'KES', maximumFractionDigits: 0 }).format(amount);
+};
+
 // ========================================
 // DATA FETCHING
 // ========================================
-async function fetchData() {
+async function fetchAllData() {
   try {
-    const [services, projects, technologies, faqs, processSteps, contactInfo, siteSettings] = await Promise.all([
+    const [
+      { data: divisions, error: divError },
+      { data: services, error: svcError },
+      { data: projects, error: projError },
+      { data: processSteps, error: procError },
+      { data: faqs, error: faqError },
+      { data: teamMembers, error: teamError },
+      { data: companyValues, error: valError },
+      { data: contactInfo, error: contactError },
+      { data: siteSettings, error: settingsError }
+    ] = await Promise.all([
+      supabase.from('divisions').select('*').eq('is_active', true).order('display_order'),
       supabase.from('services').select('*').eq('is_active', true).order('display_order'),
       supabase.from('projects').select('*').eq('is_active', true).order('display_order'),
-      supabase.from('technologies').select('*').eq('is_active', true).order('display_order'),
-      supabase.from('faqs').select('*').eq('is_active', true).order('display_order'),
       supabase.from('process_steps').select('*').eq('is_active', true).order('display_order'),
+      supabase.from('faqs').select('*').eq('is_active', true).order('display_order'),
+      supabase.from('team_members').select('*').eq('is_active', true).order('display_order'),
+      supabase.from('company_values').select('*').eq('is_active', true).order('display_order'),
       supabase.from('contact_info').select('*').single(),
       supabase.from('site_settings').select('*').single()
     ]);
 
-    return {
-      services: services.data || [],
-      projects: projects.data || [],
-      technologies: technologies.data || [],
-      faqs: faqs.data || [],
-      processSteps: processSteps.data || [],
-      contactInfo: contactInfo.data || {},
-      siteSettings: siteSettings.data || {}
+    if (divError) throw divError;
+    if (svcError) throw svcError;
+    if (projError) throw projError;
+    if (procError) throw procError;
+    if (faqError) throw faqError;
+    if (teamError) throw teamError;
+    if (valError) throw valError;
+    if (contactError && contactError.code !== 'PGRST116') throw contactError;
+    if (settingsError && settingsError.code !== 'PGRST116') throw settingsError;
+
+    siteData = {
+      divisions: divisions || [],
+      services: services || [],
+      projects: projects || [],
+      processSteps: processSteps || [],
+      faqs: faqs || [],
+      teamMembers: teamMembers || [],
+      companyValues: companyValues || [],
+      contactInfo: contactInfo || {},
+      siteSettings: siteSettings || {}
     };
+
+    return true;
   } catch (error) {
     console.error('Failed to fetch data:', error);
     showErrorState();
-    return null;
+    return false;
   }
 }
 
 function showErrorState() {
-  $$('.section-subheadline').forEach(el => {
+  $$('.section-subtitle, .section-subheadline').forEach(el => {
     el.textContent = 'Unable to load content. Please try again later.';
-    el.style.color = '#EF4444';
+    el.style.color = 'var(--color-error)';
   });
 }
 
 // ========================================
 // RENDER FUNCTIONS
 // ========================================
-function renderHero(data) {
-  const { siteSettings, contactInfo } = data;
-  const defaultMsg = contactInfo.whatsapp_default_message || "Hi G & T Core, I'd like to inquire about building a system or website.";
+function renderHero() {
+  const { siteSettings, contactInfo, divisions } = siteData;
+  const solutionsDiv = divisions.find(d => d.slug === 'solutions');
+  const defaultMsg = contactInfo.whatsapp_default_message || "Hi G & T Core, I'd like to inquire about your services.";
   const whatsappNum = contactInfo.whatsapp_number || '+254794843896';
-  const cleanNum = whatsappNum.replace(/\D/g, '');
 
-  $('#hero-title').textContent = siteSettings.hero_headline || 'Turn Your Final-Year Project or Business Idea Into a Working System.';
-  $('#hero-subheadline').textContent = siteSettings.hero_subheadline || 'We build web applications, databases, M-Pesa platforms, and provide IT support for businesses, and mentor final-year students from proposal to defense.';
-  $('#hero-whatsapp').href = whatsappUrl(defaultMsg);
-  $('#nav-cta').href = whatsappUrl(defaultMsg);
-  $('#fab').href = whatsappUrl(defaultMsg);
-
-  // Trust badges (static for now, could be dynamic)
-  $('#trust-badges').innerHTML = `
-    <span class="badge">Fast Turnaround</span>
-    <span class="badge">Full Documentation &amp; Walkthroughs</span>
-    <span class="badge">M-Pesa API Ready</span>
-  `;
+  $('#hero-title').textContent = siteSettings.parent_tagline || 'Technology. Innovation. Digital Solutions.';
+  $('#hero-subheadline').textContent = solutionsDiv?.hero_subheadline || 'We design and develop intelligent digital solutions that help businesses streamline operations, improve efficiency and grow with confidence.';
+  $('#hero-cta-primary').href = solutionsDiv?.hero_cta_primary_href || '/solutions';
+  $('#hero-cta-primary .btn-text').textContent = solutionsDiv?.hero_cta_primary_text || 'Explore Business Solutions';
+  $('#hero-cta-secondary').href = solutionsDiv?.hero_cta_secondary_href || '/portfolio';
+  $('#hero-cta-secondary .btn-text').textContent = solutionsDiv?.hero_cta_secondary_text || 'View Our Work';
+  $('#hero-label').textContent = siteSettings.site_name || 'G & T Core';
 
   // Update page title and meta
-  document.title = `${siteSettings.site_name || 'G & T Core'} | ${siteSettings.tagline || 'Custom Software Systems & Web Applications'}`;
+  document.title = `${siteSettings.site_name || 'G & T Core'} | ${siteSettings.parent_tagline || 'Technology. Innovation. Digital Solutions.'}`;
   $('#page-title').textContent = document.title;
   $('#og-title').setAttribute('content', document.title);
-  $('#og-description').setAttribute('content', siteSettings.hero_subheadline || '');
+  $('#og-description').setAttribute('content', solutionsDiv?.hero_subheadline || '');
+
+  // Update nav brand
+  $('#nav-brand').textContent = siteSettings.site_name || 'G & T Core';
+  $('#footer-brand').textContent = siteSettings.site_name || 'G & T Core';
+  $('#footer-tagline').textContent = siteSettings.parent_tagline || 'Technology. Innovation. Digital Solutions.';
 }
 
-function renderServices(data) {
-  const { services, siteSettings } = data;
-  $('#services-subheadline').textContent = `${services.length} focused services for students and businesses in Kenya`;
+function renderDivisionSelector() {
+  const { divisions } = siteData;
+  // Division cards are already in HTML, just update dynamic content if needed
+  // The cards have click handlers for navigation
+}
 
-  const iconMap = {
-    'graduation-cap': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>',
-    'shopping-bag': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>',
-    'code': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>',
-    'database': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>',
-    'monitor': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>',
-    'server': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/></svg>',
-    'cpu': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9h6M9 12h6M9 15h6"/></svg>',
-    'globe': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2v20M2 12h20"/></svg>'
+function renderServicesPreview() {
+  const { services, divisions } = siteData;
+  const solutionsDiv = divisions.find(d => d.slug === 'solutions');
+  const solutionsServices = services.filter(s => s.division_id === solutionsDiv?.id).slice(0, 3);
+
+  const icons = {
+    'custom-software': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>',
+    'web-development': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2v20M2 12h20"/></svg>',
+    'web-applications': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>',
+    'business-automation': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>',
+    'database-solutions': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>',
+    'it-consultancy': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>',
+    'programming-mentorship': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>',
+    'web-development-training': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>',
+    'database-training': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>',
+    'python-training': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>',
+    'project-guidance': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16l-4 4"/></svg>',
+    'code-reviews': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>'
   };
 
-  $('#services-grid').innerHTML = services.map(s => `
-    <article class="service-card">
-      <div class="service-icon" aria-hidden="true">
-        ${iconMap[s.icon_name] || iconMap['code']}
+  $('#services-grid').innerHTML = solutionsServices.map((service, index) => `
+    <article class="card card-bordered reveal" role="listitem" style="animation-delay: ${(index + 1) * 100}ms;">
+      <div class="card-body" style="display: flex; flex-direction: column; height: 100%;">
+        <div style="display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: var(--radius-lg); background: var(--division-color-light); color: var(--division-color); margin-bottom: var(--space-4);">
+          ${icons[service.slug] || icons['custom-software']}
+        </div>
+        <h3 style="font-size: var(--text-xl); font-weight: var(--font-semibold); color: var(--color-gray-900); margin-bottom: var(--space-3);">${escapeHtml(service.title)}</h3>
+        <p style="color: var(--color-gray-600); line-height: var(--leading-relaxed); margin-bottom: var(--space-5); flex: 1;">${escapeHtml(service.short_description)}</p>
+        <div style="display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-5);">
+          ${(service.examples || []).slice(0, 3).map(ex => `<span class="badge badge-outline">${escapeHtml(ex)}</span>`).join('')}
+        </div>
+        <a href="/solutions#${service.slug}" class="btn btn-ghost" style="align-self: flex-start; color: var(--division-color);">
+          <span class="btn-text">Learn more</span>
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
       </div>
-      <h3>${escapeHtml(s.title)}</h3>
-      <ul class="service-features">
-        ${(s.features || []).map(f => `<li>${escapeHtml(f)}</li>`).join('')}
-      </ul>
-      <button type="button" class="btn btn-primary service-cta" data-service="${escapeHtml(s.form_value)}" aria-label="Get a quote for ${escapeHtml(s.title)}">Get a Quote</button>
+    </article>
+  `).join('');
+}
+
+function renderPortfolioPreview() {
+  const { projects } = siteData;
+  const featuredProjects = projects.filter(p => p.is_featured).slice(0, 6);
+
+  $('#portfolio-grid').innerHTML = featuredProjects.map((project, index) => `
+    <article class="card card-bordered reveal portfolio-card" data-division="${project.division_id === (siteData.divisions.find(d => d.slug === 'solutions')?.id) ? 'solutions' : 'academy'}" data-category="${project.category}" style="animation-delay: ${(index + 1) * 100}ms;">
+      <div style="aspect-ratio: 4/3; overflow: hidden; background: var(--color-gray-100);">
+        ${project.thumbnail_svg || '<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:var(--color-gray-400);">No Preview</div>'}
+      </div>
+      <div class="card-body">
+        <div style="display: flex; align-items: center; gap: var(--space-2); margin-bottom: var(--space-2);">
+          <span class="badge badge-primary">${escapeHtml(project.category)}</span>
+          <span class="badge badge-secondary">${project.project_status === 'demo' ? 'Demo Project' : project.project_status}</span>
+        </div>
+        <h3 style="font-size: var(--text-lg); font-weight: var(--font-semibold); color: var(--color-gray-900); margin-bottom: var(--space-2);">${escapeHtml(project.title)}</h3>
+        <p style="color: var(--color-gray-600); line-height: var(--leading-normal); margin-bottom: var(--space-4);">${escapeHtml(project.short_description)}</p>
+        <div style="display: flex; flex-wrap: wrap; gap: var(--space-2);">
+          ${(project.technology_stack || []).slice(0, 4).map(tech => `<span class="badge badge-outline">${escapeHtml(tech)}</span>`).join('')}
+        </div>
+      </div>
     </article>
   `).join('');
 
-  // Re-attach service CTA listeners
-  $$('.service-cta').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const service = btn.dataset.service;
-      const select = $('#service');
-      if (select) {
-        select.value = service;
-        const contactSection = $('#contact');
-        if (contactSection) {
-          const navHeight = 64;
-          const targetPosition = contactSection.getBoundingClientRect().top + window.pageYOffset - navHeight;
-          window.scrollTo({ top: targetPosition, behavior: 'smooth' });
-          setTimeout(() => select.focus(), 500);
-        }
-      }
-    });
-  });
-}
-
-function renderPortfolio(data) {
-  const { projects } = data;
-
-  // Filters
-  const categories = [...new Set(projects.map(p => p.category))];
-  const filterLabels = { all: 'All', student: 'Student Systems', ecommerce: 'E-Commerce &amp; Web', both: 'Both' };
-  $('#portfolio-subheadline').textContent = `${projects.length} real systems built for students and businesses in Nairobi`;
-
-  $('#portfolio-filters').innerHTML = `
-    <button role="tab" class="filter-btn active" data-filter="all" aria-selected="true" aria-controls="portfolio-grid">All</button>
-    ${categories.includes('student') ? `<button role="tab" class="filter-btn" data-filter="student" aria-selected="false" aria-controls="portfolio-grid">Student Systems</button>` : ''}
-    ${categories.includes('ecommerce') ? `<button role="tab" class="filter-btn" data-filter="ecommerce" aria-selected="false" aria-controls="portfolio-grid">E-Commerce &amp; Web</button>` : ''}
-  `.trim();
-
-  // Projects
-  $('#portfolio-grid').innerHTML = projects.map(p => {
-    const catLabels = { student: 'Student Systems', ecommerce: 'E-Commerce &amp; Web', both: 'Student Systems • E-Commerce &amp; Web' };
-    const demoMsg = p.demo_message || `Hi G & T Core, I'd like a live demo of the ${p.title}.`;
-    return `
-      <article class="project-card" data-category="${p.category}" data-project="${escapeHtml(p.title)}">
-        <div class="project-visual" aria-hidden="true">
-          ${p.svg_illustration || '<svg viewBox="0 0 320 200"><rect width="320" height="200" fill="#0F172A"/></svg>'}
-        </div>
-        <div class="project-info">
-          <span class="project-category">${catLabels[p.category] || p.category}</span>
-          <h3>${escapeHtml(p.title)}</h3>
-          <p>${escapeHtml(p.description)}</p>
-          <div class="project-tags">
-            ${(p.tags || []).map(t => `<span class="tag">${escapeHtml(t)}</span>`).join('')}
-          </div>
-          <button type="button" class="btn btn-secondary demo-btn" data-project="${escapeHtml(p.title)}" data-demo-msg="${escapeHtml(demoMsg)}" aria-label="Request live demo of ${escapeHtml(p.title)}">Request Live Demo</button>
-        </div>
-      </article>
-    `;
-  }).join('');
-
-  // Re-attach filter listeners
-  $$('.filter-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const filter = btn.dataset.filter;
-      $$('.filter-btn').forEach(b => {
-        b.classList.remove('active');
-        b.setAttribute('aria-selected', 'false');
+  // Filter functionality
+  $$('.portfolio-tabs .tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      const filter = tab.dataset.filter;
+      $$('.portfolio-tabs .tab').forEach(t => {
+        t.classList.remove('active');
+        t.setAttribute('aria-selected', 'false');
       });
-      btn.classList.add('active');
-      btn.setAttribute('aria-selected', 'true');
+      tab.classList.add('active');
+      tab.setAttribute('aria-selected', 'true');
 
-      $$('.project-card').forEach(card => {
-        const category = card.dataset.category;
-        const shouldShow = filter === 'all' ||
-                          category === filter ||
-                          (filter === 'student' && category === 'both') ||
-                          (filter === 'ecommerce' && category === 'both');
+      $$('.portfolio-card').forEach(card => {
+        const cardDiv = card.dataset.division;
+        const shouldShow = filter === 'all' || cardDiv === filter;
         card.style.display = shouldShow ? '' : 'none';
-        card.hidden = !shouldShow;
       });
-    });
-  });
-
-  // Re-attach demo button listeners
-  $$('.demo-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const msg = btn.dataset.demoMsg || `Hi G & T Core, I'd like a live demo of the ${btn.dataset.project}.`;
-      window.open(whatsappUrl(msg), '_blank', 'noopener,noreferrer');
     });
   });
 }
 
-function renderProcess(data) {
-  const { processSteps } = data;
-  $('#process-subheadline').textContent = `${processSteps.length} steps from conversation to deployed system`;
+function renderProcessPreview() {
+  const { processSteps, divisions } = siteData;
+  const solutionsDiv = divisions.find(d => d.slug === 'solutions');
+  const solutionsSteps = processSteps.filter(p => p.division_id === solutionsDiv?.id).slice(0, 3);
 
-  $('#process-steps').innerHTML = processSteps.map(p => `
-    <li class="process-step">
-      <div class="step-number" aria-hidden="true">${p.step_number}</div>
-      <div class="step-content">
-        <h3>${escapeHtml(p.title)}</h3>
-        <p>${escapeHtml(p.description)}</p>
-      </div>
+  $('#process-steps').innerHTML = solutionsSteps.map((step, index) => `
+    <li class="reveal" style="animation-delay: ${(index + 1) * 100}ms; position: relative; padding-left: var(--space-10);">
+      <span style="position: absolute; left: 0; top: 0; width: 40px; height: 40px; border-radius: 50%; background: var(--division-color); color: var(--color-white); display: flex; align-items: center; justify-content: center; font-weight: var(--font-bold); font-size: var(--text-lg);">${step.step_number}</span>
+      <h3 style="font-size: var(--text-lg); font-weight: var(--font-semibold); color: var(--color-gray-900); margin-bottom: var(--space-2);">${escapeHtml(step.title)}</h3>
+      <p style="color: var(--color-gray-600); line-height: var(--leading-relaxed);">${escapeHtml(step.description)}</p>
     </li>
   `).join('');
 }
 
-function renderFAQs(data) {
-  const { faqs } = data;
-  $('#faq-subheadline').textContent = `${faqs.length} common questions answered`;
-
-  $('#faq-list').innerHTML = faqs.map(f => `
-    <details class="faq-item">
-      <summary class="faq-question">${escapeHtml(f.question)}</summary>
-      <div class="faq-answer"><p>${escapeHtml(f.answer)}</p></div>
-    </details>
-  `).join('');
-}
-
-function renderContact(data) {
-  const { contactInfo, services, siteSettings } = data;
+function renderContactInfo() {
+  const { contactInfo } = siteData;
   const whatsappNum = contactInfo.whatsapp_number || '+254794843896';
   const callNum = contactInfo.call_number || '+254734994754';
-  const cleanWhatsapp = whatsappNum.replace(/\D/g, '');
-  const cleanCall = callNum.replace(/\D/g, '');
-  const defaultMsg = contactInfo.whatsapp_default_message || "Hi G & T Core, I'd like to inquire about building a system or website.";
-
-  $('#contact-subheadline').textContent = 'WhatsApp is fastest. The form works too.';
-
-  $('#contact-info').innerHTML = `
-    <h3>Get in Touch</h3>
-    <div class="contact-item">
-      <svg class="contact-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
-      </svg>
-      <div>
-        <p>WhatsApp: <a href="${whatsappUrl(defaultMsg)}" target="_blank" rel="noopener noreferrer">${escapeHtml(whatsappNum)}</a></p>
-        <p>Calls: <a href="tel:${cleanCall}">${escapeHtml(callNum)}</a></p>
-      </div>
-    </div>
-    <div class="contact-item">
-      <svg class="contact-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
-        <circle cx="12" cy="10" r="3"/>
-      </svg>
-      <div><p>${escapeHtml(contactInfo.location || 'Nairobi, Kenya')}</p></div>
-    </div>
-    <div class="contact-item">
-      <svg class="contact-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-        <circle cx="12" cy="12" r="10"/>
-        <polyline points="12 6 12 12 16 14"/>
-      </svg>
-      <div><p>${escapeHtml(contactInfo.hours || 'Mon–Sat, 8:00 AM – 6:00 PM (EAT)')}</p></div>
-    </div>
-    <div class="contact-buttons">
-      <a href="${whatsappUrl(defaultMsg)}" class="btn btn-primary" target="_blank" rel="noopener noreferrer">
-        <svg class="btn-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.466-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.672z"/></svg>
-        Chat on WhatsApp
-      </a>
-      <a href="tel:${cleanCall}" class="btn btn-secondary">Call Us</a>
-    </div>
-  `;
-
-  // Populate service select
-  const serviceSelect = $('#service');
-  serviceSelect.innerHTML = `
-    <option value="">Select a service</option>
-    ${services.map(s => `<option value="${escapeHtml(s.form_value)}">${escapeHtml(s.title)}</option>`).join('')}
-  `;
+  const email = contactInfo.email || 'hello@gandtcore.com';
+  const location = contactInfo.location || 'Nairobi, Kenya';
+  const hours = contactInfo.hours || 'Mon–Sat, 8:00 AM – 6:00 PM (EAT)';
+  const defaultMsg = contactInfo.whatsapp_default_message || "Hi G & T Core, I'd like to inquire about your services.";
 
   // Footer contact
   $('#footer-contact').innerHTML = `
-    <h4>Contact</h4>
-    <p>${escapeHtml(contactInfo.location || 'Nairobi, Kenya')}</p>
-    <p><a href="${whatsappUrl(defaultMsg)}" target="_blank" rel="noopener noreferrer">WhatsApp: ${escapeHtml(whatsappNum)}</a></p>
-    <p><a href="tel:${cleanCall}">Call: ${escapeHtml(callNum)}</a></p>
+    <p>${escapeHtml(location)}</p>
+    <p><a href="${whatsappUrl(defaultMsg)}" target="_blank" rel="noopener noreferrer" style="color: var(--color-primary);">WhatsApp: ${escapeHtml(whatsappNum)}</a></p>
+    <p><a href="tel:${callNum.replace(/\D/g, '')}" style="color: var(--color-gray-400);">Call: ${escapeHtml(callNum)}</a></p>
+    <p><a href="mailto:${email}" style="color: var(--color-gray-400);">${escapeHtml(email)}</a></p>
+    <p>${escapeHtml(hours)}</p>
   `;
-
-  // Footer brand
-  $('#footer-brand').textContent = siteSettings.site_name || 'G & T Core';
-  $('#footer-tagline').textContent = siteSettings.tagline || 'Custom Software Systems & Web Applications for Final-Year Projects & Growing Businesses';
-  $('#nav-brand').textContent = siteSettings.site_name || 'G & T Core';
 }
 
-function renderStructuredData(data) {
-  const { siteSettings, contactInfo } = data;
+function renderStructuredData() {
+  const { siteSettings, contactInfo } = siteData;
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "LocalBusiness",
     "name": siteSettings.site_name || "G & T Core",
-    "description": siteSettings.tagline || "Custom Software Systems & Web Applications for Final-Year Projects & Growing Businesses",
+    "description": siteSettings.meta_description || "G&T Core provides custom software development, web applications, IT consultancy and technology education in Nairobi, Kenya.",
     "url": "https://gandtcore.example.com/",
     "telephone": contactInfo.call_number || "+254734994754",
+    "email": contactInfo.email || "hello@gandtcore.com",
     "address": {
       "@type": "PostalAddress",
       "addressLocality": "Nairobi",
@@ -328,95 +291,100 @@ function renderStructuredData(data) {
     "currenciesAccepted": "KES",
     "paymentAccepted": "Cash, M-Pesa, Bank Transfer",
     "areaServed": "Kenya",
-    "serviceType": "Software Development, Web Development, M-Pesa Integration, Project Mentorship, IT Support"
+    "serviceType": "Software Development, Web Development, IT Consultancy, Technology Education"
   };
   $('#structured-data').textContent = JSON.stringify(structuredData, null, 2);
 }
 
+function renderYear() {
+  $('#year').textContent = new Date().getFullYear();
+}
+
 // ========================================
-// FORM HANDLING (from original script.js)
+// FORM HANDLING
 // ========================================
-function initForm() {
-  const form = $('#contact-form');
-  const submitBtn = $('.btn-submit', form);
-  const whatsappFormBtn = $('#whatsapp-form-btn');
-  const formStatus = $('#form-status');
-  const honeypot = $('.honeypot', form);
+function initForms() {
+  // Business Inquiry Form
+  const businessForm = $('#business-inquiry-form');
+  if (businessForm) {
+    initFormValidation(businessForm, submitBusinessInquiry);
+  }
+
+  // Academy Inquiry Form
+  const academyForm = $('#academy-inquiry-form');
+  if (academyForm) {
+    initFormValidation(academyForm, submitAcademyInquiry);
+  }
+
+  // General Contact Form (if exists)
+  const contactForm = $('#contact-form');
+  if (contactForm) {
+    initFormValidation(contactForm, submitGeneralInquiry);
+  }
+}
+
+function initFormValidation(form, submitFn) {
+  const submitBtn = form.querySelector('button[type="submit"]');
+  const formStatus = form.querySelector('.form-status') || form.querySelector('[id*="status"]');
+  const honeypot = form.querySelector('.honeypot');
 
   const validators = {
     name: (value) => value.trim().length >= 2,
+    company: (value) => !value || value.trim().length >= 2,
+    email: (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim()),
     phone: (value) => /^[\+]?[0-9\s\-\(\)]{10,}$/.test(value.trim()),
     service: (value) => value !== '',
-    message: (value) => value.trim().length >= 20
+    area_of_interest: (value) => value !== '',
+    skill_level: (value) => value !== '',
+    mentorship_type: (value) => value !== '',
+    message: (value) => value.trim().length >= 20,
+    project_description: (value) => value.trim().length >= 20,
+    additional_info: (value) => !value || value.trim().length >= 10
   };
 
   const errorMessages = {
     name: 'Please enter your name (at least 2 characters)',
+    company: 'Please enter a valid company name',
+    email: 'Please enter a valid email address',
     phone: 'Please enter a valid phone number',
-    service: 'Please select a service type',
-    message: 'Please describe your project (at least 20 characters)'
+    service: 'Please select a service',
+    area_of_interest: 'Please select an area of interest',
+    skill_level: 'Please select your current skill level',
+    mentorship_type: 'Please select mentorship type',
+    message: 'Please describe your inquiry (at least 20 characters)',
+    project_description: 'Please describe your project (at least 20 characters)',
+    additional_info: 'Please provide more details (at least 10 characters)'
   };
 
   function validateField(field) {
     const validator = validators[field.name];
     if (!validator) return true;
     const isValid = validator(field.value);
-    const errorEl = $(`#${field.name}-error`);
+    const errorEl = form.querySelector(`#${field.name}-error`);
     field.setAttribute('aria-invalid', !isValid);
     if (errorEl) errorEl.textContent = isValid ? '' : errorMessages[field.name];
     return isValid;
   }
 
   function validateForm() {
-    const fields = ['name', 'phone', 'service', 'message'];
-    return fields.every(fieldName => validateField(form.elements[fieldName]));
+    const fields = Array.from(form.querySelectorAll('input[required], select[required], textarea[required]'));
+    return fields.every(field => validateField(field));
   }
 
   function updateSubmitState() {
     const isValid = validateForm();
     const isHoneypotFilled = honeypot && honeypot.value !== '';
-    submitBtn.disabled = !isValid || isHoneypotFilled;
+    if (submitBtn) {
+      submitBtn.disabled = !isValid || isHoneypotFilled;
+    }
   }
 
-  $$('input, select, textarea', form).forEach(field => {
+  form.querySelectorAll('input, select, textarea').forEach(field => {
     field.addEventListener('input', () => { validateField(field); updateSubmitState(); });
     field.addEventListener('blur', () => validateField(field));
   });
 
   updateSubmitState();
-
-  async function submitForm(formData) {
-    submitBtn.classList.add('loading');
-    submitBtn.disabled = true;
-    formStatus.hidden = true;
-    formStatus.className = 'form-status';
-    formStatus.textContent = '';
-
-    try {
-      const response = await fetch('https://api.web3forms.com/submit', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData)
-      });
-      const data = await response.json();
-      if (data.success) {
-        formStatus.className = 'form-status success';
-        formStatus.textContent = "Thanks! Your inquiry has been sent. We'll get back to you soon.";
-        formStatus.hidden = false;
-        form.reset();
-        updateSubmitState();
-      } else {
-        throw new Error(data.message || 'Submission failed');
-      }
-    } catch (error) {
-      formStatus.className = 'form-status error';
-      formStatus.textContent = 'Something went wrong. Please try again or use WhatsApp.';
-      formStatus.hidden = false;
-    } finally {
-      submitBtn.classList.remove('loading');
-      updateSubmitState();
-    }
-  }
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -426,36 +394,181 @@ function initForm() {
       if (firstInvalid) firstInvalid.focus();
       return;
     }
-    const formData = new FormData(form);
-    const data = Object.fromEntries(formData.entries());
-    delete data.bot_check;
-    await submitForm(data);
-  });
-
-  whatsappFormBtn.addEventListener('click', () => {
-    const formData = new FormData(form);
-    const data = Object.fromEntries(formData.entries());
-    delete data.bot_check;
-    delete data.access_key;
-    delete data.subject;
-    const messageParts = [
-      'Hi G & T Core,',
-      '',
-      `Name: ${data.name}`,
-      `Phone/WhatsApp: ${data.phone}`,
-      `Service: ${data.service}`,
-      data.deadline ? `Deadline: ${data.deadline}` : '',
-      '',
-      'Project Description:',
-      data.message
-    ].filter(Boolean);
-    const message = messageParts.join('\n');
-    window.open(whatsappUrl(message), '_blank', 'noopener,noreferrer');
+    await submitFn(form, submitBtn, formStatus);
   });
 }
 
+async function submitBusinessInquiry(form, submitBtn, statusEl) {
+  submitBtn.classList.add('btn-loading');
+  submitBtn.disabled = true;
+  if (statusEl) { statusEl.hidden = true; statusEl.className = 'form-status'; statusEl.textContent = ''; }
+
+  try {
+    const formData = new FormData(form);
+    const data = Object.fromEntries(formData.entries());
+    delete data.bot_check;
+
+    const payload = {
+      division_slug: 'solutions',
+      form_type: 'business',
+      full_name: data.name,
+      company_organization: data.company || '',
+      email: data.email,
+      phone: data.phone,
+      service_required: data.service || '',
+      project_description: data.project_description || data.message || '',
+      estimated_budget: data.budget || '',
+      preferred_contact: data.contact_method || 'email',
+      source_page: window.location.pathname,
+      user_agent: navigator.userAgent
+    };
+
+    const { error } = await supabase.from('inquiry_submissions').insert(payload);
+    if (error) throw error;
+
+    if (statusEl) {
+      statusEl.className = 'form-status success';
+      statusEl.textContent = 'Thank you! Your project inquiry has been submitted. We\'ll contact you within 24 hours.';
+      statusEl.hidden = false;
+    }
+    showToast('Inquiry submitted successfully!', 'success');
+    form.reset();
+  } catch (error) {
+    if (statusEl) {
+      statusEl.className = 'form-status error';
+      statusEl.textContent = 'Something went wrong. Please try again or contact us directly via WhatsApp.';
+      statusEl.hidden = false;
+    }
+    showToast('Submission failed. Please try again.', 'error');
+  } finally {
+    submitBtn.classList.remove('btn-loading');
+    const validators = { name: true, email: true, phone: true, service: true, project_description: true };
+    submitBtn.disabled = Object.keys(validators).some(k => !validators[k]);
+  }
+}
+
+async function submitAcademyInquiry(form, submitBtn, statusEl) {
+  submitBtn.classList.add('btn-loading');
+  submitBtn.disabled = true;
+  if (statusEl) { statusEl.hidden = true; statusEl.className = 'form-status'; statusEl.textContent = ''; }
+
+  try {
+    const formData = new FormData(form);
+    const data = Object.fromEntries(formData.entries());
+    delete data.bot_check;
+
+    const payload = {
+      division_slug: 'academy',
+      form_type: 'academy',
+      full_name: data.name,
+      email: data.email,
+      phone: data.phone,
+      area_of_interest: data.area_of_interest || '',
+      current_skill_level: data.skill_level || '',
+      mentorship_type: data.mentorship_type || '',
+      additional_info: data.additional_info || data.message || '',
+      source_page: window.location.pathname,
+      user_agent: navigator.userAgent
+    };
+
+    const { error } = await supabase.from('inquiry_submissions').insert(payload);
+    if (error) throw error;
+
+    if (statusEl) {
+      statusEl.className = 'form-status success';
+      statusEl.textContent = 'Thank you! Your academy inquiry has been submitted. We\'ll contact you within 24 hours.';
+      statusEl.hidden = false;
+    }
+    showToast('Inquiry submitted successfully!', 'success');
+    form.reset();
+  } catch (error) {
+    if (statusEl) {
+      statusEl.className = 'form-status error';
+      statusEl.textContent = 'Something went wrong. Please try again or contact us directly via WhatsApp.';
+      statusEl.hidden = false;
+    }
+    showToast('Submission failed. Please try again.', 'error');
+  } finally {
+    submitBtn.classList.remove('btn-loading');
+  }
+}
+
+async function submitGeneralInquiry(form, submitBtn, statusEl) {
+  // Fallback to Web3Forms if configured
+  const accessKey = form.querySelector('input[name="access_key"]')?.value;
+  if (accessKey && accessKey !== 'YOUR_WEB3FORMS_ACCESS_KEY') {
+    submitBtn.classList.add('btn-loading');
+    submitBtn.disabled = true;
+    if (statusEl) { statusEl.hidden = true; statusEl.className = 'form-status'; statusEl.textContent = ''; }
+
+    try {
+      const formData = new FormData(form);
+      const data = Object.fromEntries(formData.entries());
+      delete data.bot_check;
+
+      const response = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+      const result = await response.json();
+      if (result.success) {
+        if (statusEl) { statusEl.className = 'form-status success'; statusEl.textContent = "Thanks! Your inquiry has been sent."; statusEl.hidden = false; }
+        showToast('Inquiry sent successfully!', 'success');
+        form.reset();
+      } else {
+        throw new Error(result.message || 'Submission failed');
+      }
+    } catch (error) {
+      if (statusEl) { statusEl.className = 'form-status error'; statusEl.textContent = 'Something went wrong. Please try again.'; statusEl.hidden = false; }
+      showToast('Submission failed.', 'error');
+    } finally {
+      submitBtn.classList.remove('btn-loading');
+    }
+  } else {
+    // Use WhatsApp fallback
+    const formData = new FormData(form);
+    const data = Object.fromEntries(formData.entries());
+    delete data.bot_check; delete data.access_key; delete data.subject;
+    const messageParts = ['Hi G & T Core,', '', `Name: ${data.name}`, `Email: ${data.email}`, `Phone: ${data.phone}`, `Service: ${data.service}`, data.deadline ? `Deadline: ${data.deadline}` : '', '', 'Project Description:', data.message].filter(Boolean);
+    window.open(whatsappUrl(messageParts.join('\n')), '_blank', 'noopener,noreferrer');
+  }
+}
+
 // ========================================
-// NAVIGATION & UI (from original script.js)
+// TOAST NOTIFICATIONS
+// ========================================
+function showToast(message, type = 'success') {
+  const container = $('#toast-container');
+  if (!container) return;
+
+  const toast = document.createElement('div');
+  toast.className = `toast toast-${type}`;
+  toast.innerHTML = `
+    <svg class="toast-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      ${type === 'success' ? '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>' : type === 'error' ? '<circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/>' : '<circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>'}
+    </svg>
+    <div class="toast-content">
+      <div class="toast-title">${type === 'success' ? 'Success' : type === 'error' ? 'Error' : 'Info'}</div>
+      <div class="toast-message">${escapeHtml(message)}</div>
+    </div>
+    <button class="toast-close" aria-label="Dismiss"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+  `;
+
+  toast.querySelector('.toast-close').addEventListener('click', () => {
+    toast.style.animation = 'slideInRight 0.3s ease reverse forwards';
+    setTimeout(() => toast.remove(), 300);
+  });
+
+  container.appendChild(toast);
+  setTimeout(() => {
+    toast.style.animation = 'slideInRight 0.3s ease reverse forwards';
+    setTimeout(() => toast.remove(), 300);
+  }, 5000);
+}
+
+// ========================================
+// NAVIGATION
 // ========================================
 function initNavigation() {
   const navToggle = $('.nav-toggle');
@@ -488,34 +601,19 @@ function initNavigation() {
     });
   }
 
-  // Smooth scroll offset
-  const navHeight = 64;
-  document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-    anchor.addEventListener('click', function(e) {
-      const targetId = this.getAttribute('href');
-      if (targetId === '#') return;
-      const target = document.querySelector(targetId);
-      if (target) {
-        e.preventDefault();
-        const targetPosition = target.getBoundingClientRect().top + window.pageYOffset - navHeight;
-        window.scrollTo({ top: targetPosition, behavior: 'smooth' });
-        target.setAttribute('tabindex', '-1');
-        target.focus({ preventScroll: true });
-      }
-    });
-  });
-
   // Nav background on scroll
   const nav = $('.nav');
   let lastScrollY = window.scrollY;
   const handleNavScroll = () => {
     const currentScrollY = window.scrollY;
     if (currentScrollY > 20) {
-      nav.style.background = 'rgba(15, 23, 42, 0.95)';
-      nav.style.borderBottomColor = 'rgba(255, 255, 255, 0.12)';
+      nav.style.background = 'rgba(255, 255, 255, 0.95)';
+      nav.style.borderBottomColor = 'var(--color-gray-200)';
+      nav.style.boxShadow = 'var(--shadow-md)';
     } else {
-      nav.style.background = 'rgba(15, 23, 42, 0.85)';
-      nav.style.borderBottomColor = 'rgba(255, 255, 255, 0.08)';
+      nav.style.background = 'var(--color-white)';
+      nav.style.borderBottomColor = 'transparent';
+      nav.style.boxShadow = 'none';
     }
     lastScrollY = currentScrollY;
   };
@@ -523,61 +621,47 @@ function initNavigation() {
 }
 
 // ========================================
-// SCROLL REVEAL ANIMATIONS
+// SCROLL REVEAL
 // ========================================
 function initScrollReveal() {
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (prefersReducedMotion) return;
+  if (prefersReducedMotion) {
+    $$('.reveal').forEach(el => el.classList.add('visible'));
+    return;
+  }
 
-  const observerOptions = {
-    root: null,
-    rootMargin: '0px 0px -10% 0px',
-    threshold: 0.1
-  };
-
+  const observerOptions = { root: null, rootMargin: '0px 0px -10% 0px', threshold: 0.1 };
   const revealObserver = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
       if (entry.isIntersecting) {
-        entry.target.classList.add('is-visible');
+        entry.target.classList.add('visible');
         revealObserver.unobserve(entry.target);
       }
     });
   }, observerOptions);
 
-  $$('.service-card, .project-card, .process-step, .faq-item, .contact-info, .contact-form').forEach(el => {
-    el.style.opacity = '0';
-    el.style.transform = 'translateY(30px)';
-    el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
-    revealObserver.observe(el);
-  });
-
-  const style = document.createElement('style');
-  style.textContent = `.is-visible { opacity: 1 !important; transform: translateY(0) !important; }`;
-  document.head.appendChild(style);
+  $$('.reveal').forEach(el => revealObserver.observe(el));
 }
 
 // ========================================
-// FAB TOOLTIP ON MOBILE
+// FAB TOOLTIP
 // ========================================
 function initFab() {
-  const fab = $('.fab');
+  const fab = $('#fab');
   if (fab) {
     let touchTimer;
-    fab.addEventListener('touchstart', () => {
-      clearTimeout(touchTimer);
-      fab.classList.add('show-tooltip');
-    }, { passive: true });
-    fab.addEventListener('touchend', () => {
-      touchTimer = setTimeout(() => fab.classList.remove('show-tooltip'), 2000);
-    }, { passive: true });
+    fab.addEventListener('touchstart', () => { clearTimeout(touchTimer); fab.classList.add('show-tooltip'); }, { passive: true });
+    fab.addEventListener('touchend', () => { touchTimer = setTimeout(() => fab.classList.remove('show-tooltip'), 2000); }, { passive: true });
   }
 }
 
 // ========================================
-// FORM AUTO-SAVE TO LOCALSTORAGE
+// FORM AUTO-SAVE
 // ========================================
 function initFormAutosave() {
   const form = $('#contact-form');
+  if (!form) return;
+
   const STORAGE_KEY = 'gandtcore_form_draft';
 
   function saveFormDraft() {
@@ -596,7 +680,6 @@ function initFormAutosave() {
           const field = form.elements[name];
           if (field && field.type !== 'hidden') field.value = value;
         });
-        // Trigger validation update
         $$('input, select, textarea', form).forEach(f => f.dispatchEvent(new Event('input')));
       } catch (e) { console.warn('Failed to parse form draft', e); }
     }
@@ -609,36 +692,53 @@ function initFormAutosave() {
     field.addEventListener('input', () => setTimeout(saveFormDraft, 1000));
   });
   form.addEventListener('submit', () => setTimeout(() => {
-    const status = $('#form-status').textContent;
+    const status = $('#form-status')?.textContent;
     if (status && status.includes('Thanks')) clearFormDraft();
   }, 1000));
 }
 
 // ========================================
-// YEAR IN FOOTER
+// DIVISION CARD INTERACTIONS
 // ========================================
-$('#year').textContent = new Date().getFullYear();
+function initDivisionCards() {
+  $$('.division-card').forEach(card => {
+    card.addEventListener('click', (e) => {
+      if (e.target.tagName === 'A' || e.target.closest('a')) return;
+      const link = card.querySelector('a[href]');
+      if (link) link.click();
+    });
+    card.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        const link = card.querySelector('a[href]');
+        if (link) link.click();
+      }
+    });
+  });
+}
 
 // ========================================
 // MAIN INITIALIZATION
 // ========================================
 async function init() {
-  const data = await fetchData();
-  if (!data) return;
+  const loaded = await fetchAllData();
+  if (!loaded) return;
 
-  renderHero(data);
-  renderServices(data);
-  renderPortfolio(data);
-  renderProcess(data);
-  renderFAQs(data);
-  renderContact(data);
-  renderStructuredData(data);
+  renderHero();
+  renderDivisionSelector();
+  renderServicesPreview();
+  renderPortfolioPreview();
+  renderProcessPreview();
+  renderContactInfo();
+  renderStructuredData();
+  renderYear();
 
   initNavigation();
-  initForm();
+  initForms();
   initScrollReveal();
   initFab();
   initFormAutosave();
+  initDivisionCards();
 }
 
 init();

@@ -1,0 +1,9 @@
+curl http://127.0.0.1:31415/v1/chat/completions \
+  -H "Authorization: Bearer freellmapi-70d21a83e2df1800b4218edcec2140fbf3454749c7d66f5c" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "nemotron-3-ultra-550b",
+    "messages": [
+      { "role": "user", "content": "Hello!" }
+    ]
+  }'

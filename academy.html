@@ -8,7 +8,7 @@
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <script type="module" src="app.js" defer></script>
 </head>
@@ -43,14 +43,14 @@
 
   <main id="main" role="main">
     <!-- Page Hero -->
-    <section class="page-hero" style="background: linear-gradient(135deg, var(--division-academy-bg) 0%, var(--division-academy-bg-hover) 100%);">
+    <section class="page-hero" style="background: linear-gradient(135deg, var(--division-academy-bg) 0%, var(--division-academy-bg-hover) 100%);" data-division="academy">
       <div class="container">
         <div class="page-hero-content reveal">
           <span class="badge badge-primary" style="background: var(--division-academy-light); color: var(--division-academy);">G & T Core Academy</span>
           <h1 class="page-hero-title" id="academy-hero-title">Learn. Build. Grow.</h1>
           <p class="page-hero-subtitle" id="academy-hero-sub">Practical technology education and mentorship for aspiring developers. From your first line of code to production-ready applications.</p>
           <div class="page-hero-actions">
-            <a href="#contact" class="btn btn-primary">
+            <a href="contact.html" class="btn btn-primary">
               <span class="btn-text">Join Academy</span>
               <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
             </a>
@@ -64,11 +64,11 @@
     </section>
 
     <!-- Programs Overview -->
-    <section class="section" aria-labelledby="programs-heading">
+    <section class="section" aria-labelledby="programs-heading" data-division="academy">
       <div class="container">
         <header class="section-header reveal">
           <span class="section-tag badge badge-primary" style="background: var(--division-academy-light); color: var(--division-academy);">Our Programs</span>
-          <h2 id="programs-heading" class="section-title">Training & Mentorship Programs</h2>
+          <h2 id="programs-heading" class="section-title">Training &amp; Mentorship Programs</h2>
           <p class="section-subtitle">Hands-on learning with real projects. No theory-only courses — you build actual applications.</p>
         </header>
 
@@ -86,7 +86,7 @@
     </section>
 
     <!-- Learning Path -->
-    <section class="section section-muted" aria-labelledby="learning-path-heading">
+    <section class="section section-muted" aria-labelledby="learning-path-heading" data-division="academy">
       <div class="container">
         <header class="section-header reveal">
           <span class="section-tag badge badge-primary" style="background: var(--division-academy-light); color: var(--division-academy);">How It Works</span>
@@ -103,7 +103,7 @@
     </section>
 
     <!-- Student Projects -->
-    <section class="section" aria-labelledby="student-projects-heading">
+    <section class="section" aria-labelledby="student-projects-heading" data-division="academy">
       <div class="container">
         <header class="section-header reveal">
           <span class="section-tag badge badge-primary" style="background: var(--division-academy-light); color: var(--division-academy);">Student Work</span>
@@ -130,7 +130,7 @@
     </section>
 
     <!-- FAQ Section -->
-    <section class="section section-muted" aria-labelledby="faq-heading">
+    <section class="section section-muted" aria-labelledby="faq-heading" data-division="academy">
       <div class="container">
         <header class="section-header reveal">
           <span class="section-tag badge badge-primary" style="background: var(--division-academy-light); color: var(--division-academy);">Common Questions</span>
@@ -144,11 +144,11 @@
     </section>
 
     <!-- CTA Section -->
-    <section class="section" style="background: linear-gradient(135deg, var(--division-academy) 0%, #2563EB 100%);" aria-labelledby="academy-cta-heading">
+    <section class="section" style="background: linear-gradient(135deg, var(--division-academy) 0%, #2563EB 100%);" aria-labelledby="academy-cta-heading" data-division="academy">
       <div class="container">
         <div class="cta-card reveal" style="text-align: center; max-width: 800px; margin: 0 auto;">
           <h2 id="academy-cta-heading" style="color: var(--color-white); font-size: var(--text-3xl); font-weight: var(--font-bold); margin-bottom: var(--space-4);">Ready to Start Learning?</h2>
-          <p style="color: rgba(255,255,255,0.9); font-size: var(--text-lg); margin-bottom: var(--space-8);">Join hundreds of developers who've leveled up their skills with G&T Core Academy.</p>
+          <p style="color: rgba(255,255,255,0.9); font-size: var(--text-lg); margin-bottom: var(--space-8);">Get practical mentorship and build real projects with guidance from experienced developers.</p>
           <div style="display: flex; gap: var(--space-4); justify-content: center; flex-wrap: wrap;">
             <a href="contact.html" class="btn btn-primary btn-lg" style="background: var(--color-white); color: var(--division-academy);">
               <span class="btn-text">Get Started</span>

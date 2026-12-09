@@ -8,7 +8,7 @@
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <script type="module" src="app.js" defer></script>
 </head>
@@ -43,7 +43,7 @@
 
   <main id="main" role="main">
     <!-- Page Hero -->
-    <section class="page-hero">
+    <section class="page-hero" data-division="solutions">
       <div class="container">
         <div class="page-hero-content reveal">
           <span class="badge badge-primary">Get in Touch</span>
@@ -54,7 +54,7 @@
     </section>
 
     <!-- Contact Forms -->
-    <section class="section" aria-labelledby="contact-heading">
+    <section class="section" aria-labelledby="contact-heading" data-division="solutions">
       <div class="container">
         <div class="grid grid-2" style="gap: var(--space-10);">
           <!-- Business Inquiry Form -->
@@ -107,7 +107,7 @@
                       <option value="web-applications">Web Applications</option>
                       <option value="business-automation">Business Process Automation</option>
                       <option value="database-solutions">Database Solutions</option>
-                      <option value="it-consultancy">IT Consultancy & Strategy</option>
+                      <option value="it-consultancy">IT Consultancy &amp; Strategy</option>
                       <option value="other">Other / Not Sure</option>
                     </select>
                     <span class="field-error" id="biz-service-error" aria-live="polite"></span>
@@ -165,7 +165,7 @@
                   <div style="display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: var(--radius-lg); background: var(--division-academy-light); color: var(--division-academy);">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 24px; height: 24px;"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
                   </div>
-                  <h2 class="card-title" style="margin: 0;">Academy & Mentorship Inquiry</h2>
+                  <h2 class="card-title" style="margin: 0;">Academy &amp; Mentorship Inquiry</h2>
                 </div>
                 <p style="color: var(--color-gray-600); margin-bottom: var(--space-6);">Interested in programming mentorship, web development training, or database courses? Let us know what you're looking for.</p>
 
@@ -203,7 +203,7 @@
                         <option value="database-training">Database Training (SQL/NoSQL)</option>
                         <option value="python-training">Python Programming</option>
                         <option value="project-guidance">Final-Year Project Guidance</option>
-                        <option value="code-reviews">Code Reviews & Career Prep</option>
+                        <option value="code-reviews">Code Reviews &amp; Career Prep</option>
                         <option value="other">Other</option>
                       </select>
                       <span class="field-error" id="aca-area_of_interest-error" aria-live="polite"></span>
@@ -258,7 +258,7 @@
     </section>
 
     <!-- Contact Info -->
-    <section class="section section-muted" aria-labelledby="contact-info-heading">
+    <section class="section section-muted" aria-labelledby="contact-info-heading" data-division="solutions">
       <div class="container">
         <header class="section-header reveal">
           <h2 id="contact-info-heading" class="section-title">Other Ways to Reach Us</h2>
@@ -296,7 +296,7 @@
     </section>
 
     <!-- Location -->
-    <section class="section" aria-labelledby="location-heading">
+    <section class="section" aria-labelledby="location-heading" data-division="solutions">
       <div class="container">
         <div class="card card-bordered reveal">
           <div class="card-body" style="padding: var(--space-10);">
@@ -305,7 +305,7 @@
             </header>
             <div class="grid grid-2" style="gap: var(--space-8); align-items: start;">
               <div>
-                <h3 style="font-size: var(--text-xl); font-weight: var(--font-semibold); color: var(--color-gray-900); margin-bottom: var(--space-4);">G & T Core Office</h3>
+                <h3 style="font-size: var(--text-xl); font-weight: var(--font-semibold); color: var(--color-gray-900); margin-bottom: var(--space-4);">G &amp; T Core Office</h3>
                 <address style="font-style: normal; color: var(--color-gray-600); line-height: var(--leading-relaxed);">
                   <p id="contact-location" style="margin-bottom: var(--space-4);">Nairobi, Kenya</p>
                   <p id="contact-hours" style="margin-bottom: var(--space-4);">Mon–Sat, 8:00 AM – 6:00 PM (EAT)</p>
@@ -363,7 +363,7 @@
       </div>
       <div class="footer-bottom">
         <p>&copy; <span id="year"></span> G & T Core. All rights reserved.</p>
-        <p style="font-size: var(--text-sm); color: var(--color-gray-500);">Built with vanilla HTML, CSS & JS • Powered by Supabase</p>
+        <p style="font-size: var(--text-sm); color: var(--color-gray-500);">Built with vanilla HTML, CSS &amp; JS &bull; Powered by Supabase</p>
       </div>
     </div>
   </footer>

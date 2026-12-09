@@ -51,6 +51,16 @@ const formatCurrency = (amount) => {
   return new Intl.NumberFormat('en-KE', { style: 'currency', currency: 'KES', maximumFractionDigits: 0 }).format(amount);
 };
 
+const getStatusBadge = (status) => {
+  const labels = {
+    'completed': 'Completed',
+    'in-progress': 'In Progress',
+    'demo': 'Demo Project'
+  };
+  const badgeClass = status === 'demo' ? 'badge-demo' : 'badge-primary';
+  return `<span class="badge ${badgeClass}">${escapeHtml(labels[status] || status)}</span>`;
+};
+
 // ========================================
 // DATA FETCHING
 // ========================================
@@ -115,6 +125,36 @@ function showErrorState() {
   });
 }
 
+function showLoadingState(containerSelector) {
+  const container = $(containerSelector);
+  if (!container) return;
+  container.innerHTML = `
+    <div class="skeleton-card" style="grid-column: 1 / -1;">
+      <div class="skeleton skeleton-title"></div>
+      <div class="skeleton skeleton-text"></div>
+      <div class="skeleton skeleton-text"></div>
+      <div class="skeleton skeleton-text" style="width: 40%;"></div>
+    </div>
+    <div class="skeleton-card">
+      <div class="skeleton skeleton-image"></div>
+      <div class="skeleton skeleton-title"></div>
+      <div class="skeleton skeleton-text"></div>
+      <div class="skeleton skeleton-text" style="width: 60%;"></div>
+    </div>
+    <div class="skeleton-card">
+      <div class="skeleton skeleton-image"></div>
+      <div class="skeleton skeleton-title"></div>
+      <div class="skeleton skeleton-text"></div>
+      <div class="skeleton skeleton-text" style="width: 60%;"></div>
+    </div>
+  `.repeat(2);
+}
+
+function clearLoadingState(containerSelector) {
+  const container = $(containerSelector);
+  if (container) container.innerHTML = '';
+}
+
 // ========================================
 // RENDER FUNCTIONS
 // ========================================
@@ -142,6 +182,11 @@ function renderHero() {
   $('#nav-brand').textContent = siteSettings.site_name || 'G & T Core';
   $('#footer-brand').textContent = siteSettings.site_name || 'G & T Core';
   $('#footer-tagline').textContent = siteSettings.parent_tagline || 'Technology. Innovation. Digital Solutions.';
+  
+  // Update og:url if set
+  if (siteSettings.og_image) {
+    $$('meta[property="og:image"]').forEach(m => m.setAttribute('content', siteSettings.og_image));
+  }
 }
 
 function renderDivisionSelector() {
@@ -161,7 +206,7 @@ function renderServicesPreview() {
     'web-applications': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>',
     'business-automation': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>',
     'database-solutions': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>',
-    'it-consultancy': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>',
+    'it-consultancy': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>,
     'programming-mentorship': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>',
     'web-development-training': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>',
     'database-training': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>',
@@ -170,6 +215,7 @@ function renderServicesPreview() {
     'code-reviews': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>'
   };
 
+  clearLoadingState('#services-grid');
   $('#services-grid').innerHTML = solutionsServices.map((service, index) => `
     <article class="card card-bordered reveal" role="listitem" style="animation-delay: ${(index + 1) * 100}ms;">
       <div class="card-body" style="display: flex; flex-direction: column; height: 100%;">
@@ -190,19 +236,59 @@ function renderServicesPreview() {
   `).join('');
 }
 
-function renderPortfolioPreview() {
-  const { projects } = siteData;
-  const featuredProjects = projects.filter(p => p.is_featured).slice(0, 6);
+function renderAcademyServices() {
+  const { services, divisions } = siteData;
+  const academyDiv = divisions.find(d => d.slug === 'academy');
+  const academyServices = services.filter(s => s.division_id === academyDiv?.id).slice(0, 6);
 
+  const icons = {
+    'programming-mentorship': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>',
+    'web-development-training': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>',
+    'database-training': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>',
+    'python-training': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>',
+    'project-guidance': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16l-4 4"/></svg>',
+    'code-reviews': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>'
+  };
+
+  const container = $('#academy-services-grid');
+  if (!container) return;
+  
+  clearLoadingState('#academy-services-grid');
+  container.innerHTML = academyServices.map((service, index) => `
+    <article class="card card-bordered reveal" role="listitem" style="animation-delay: ${(index + 1) * 100}ms;">
+      <div class="card-body" style="display: flex; flex-direction: column; height: 100%;">
+        <div style="display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: var(--radius-lg); background: var(--division-color-light); color: var(--division-color); margin-bottom: var(--space-4);">
+          ${icons[service.slug] || icons['programming-mentorship']}
+        </div>
+        <h3 style="font-size: var(--text-xl); font-weight: var(--font-semibold); color: var(--color-gray-900); margin-bottom: var(--space-3);">${escapeHtml(service.title)}</h3>
+        <p style="color: var(--color-gray-600); line-height: var(--leading-relaxed); margin-bottom: var(--space-5); flex: 1;">${escapeHtml(service.short_description)}</p>
+        <div style="display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-5);">
+          ${(service.examples || []).slice(0, 3).map(ex => `<span class="badge badge-outline">${escapeHtml(ex)}</span>`).join('')}
+        </div>
+        <a href="/academy#${service.slug}" class="btn btn-ghost" style="align-self: flex-start; color: var(--division-color);">
+          <span class="btn-text">Learn more</span>
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+      </div>
+    </article>
+  `).join('');
+}
+
+function renderPortfolioPreview() {
+  const { projects, divisions } = siteData;
+  const featuredProjects = projects.filter(p => p.is_featured).slice(0, 6);
+  const solutionsDiv = divisions.find(d => d.slug === 'solutions');
+
+  clearLoadingState('#portfolio-grid');
   $('#portfolio-grid').innerHTML = featuredProjects.map((project, index) => `
-    <article class="card card-bordered reveal portfolio-card" data-division="${project.division_id === (siteData.divisions.find(d => d.slug === 'solutions')?.id) ? 'solutions' : 'academy'}" data-category="${project.category}" style="animation-delay: ${(index + 1) * 100}ms;">
-      <div style="aspect-ratio: 4/3; overflow: hidden; background: var(--color-gray-100);">
+    <article class="card card-bordered reveal portfolio-card" data-division="${project.division_id === solutionsDiv?.id ? 'solutions' : 'academy'}" data-category="${project.category}" style="animation-delay: ${(index + 1) * 100}ms;">
+      <div class="portfolio-card-image" style="aspect-ratio: 4/3; overflow: hidden; background: var(--color-gray-100);">
         ${project.thumbnail_svg || '<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:var(--color-gray-400);">No Preview</div>'}
       </div>
       <div class="card-body">
         <div style="display: flex; align-items: center; gap: var(--space-2); margin-bottom: var(--space-2);">
           <span class="badge badge-primary">${escapeHtml(project.category)}</span>
-          <span class="badge badge-secondary">${project.project_status === 'demo' ? 'Demo Project' : project.project_status}</span>
+          ${getStatusBadge(project.project_status)}
         </div>
         <h3 style="font-size: var(--text-lg); font-weight: var(--font-semibold); color: var(--color-gray-900); margin-bottom: var(--space-2);">${escapeHtml(project.title)}</h3>
         <p style="color: var(--color-gray-600); line-height: var(--leading-normal); margin-bottom: var(--space-4);">${escapeHtml(project.short_description)}</p>
@@ -233,14 +319,207 @@ function renderPortfolioPreview() {
   });
 }
 
+function renderSolutionsPortfolio() {
+  const { projects, divisions } = siteData;
+  const solutionsDiv = divisions.find(d => d.slug === 'solutions');
+  const solutionsProjects = projects.filter(p => p.division_id === solutionsDiv?.id).slice(0, 6);
+
+  const container = $('#portfolio-grid');
+  if (!container) return;
+
+  clearLoadingState('#portfolio-grid');
+  container.innerHTML = solutionsProjects.map((project, index) => `
+    <article class="card card-bordered reveal portfolio-card" data-division="solutions" data-category="${project.category}" style="animation-delay: ${(index + 1) * 100}ms;">
+      <div class="portfolio-card-image" style="aspect-ratio: 4/3; overflow: hidden; background: var(--color-gray-100);">
+        ${project.thumbnail_svg || '<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:var(--color-gray-400);">No Preview</div>'}
+      </div>
+      <div class="card-body">
+        <div style="display: flex; align-items: center; gap: var(--space-2); margin-bottom: var(--space-2);">
+          <span class="badge badge-primary">${escapeHtml(project.category)}</span>
+          ${getStatusBadge(project.project_status)}
+        </div>
+        <h3 style="font-size: var(--text-lg); font-weight: var(--font-semibold); color: var(--color-gray-900); margin-bottom: var(--space-2);">${escapeHtml(project.title)}</h3>
+        <p style="color: var(--color-gray-600); line-height: var(--leading-normal); margin-bottom: var(--space-4);">${escapeHtml(project.short_description)}</p>
+        <div style="display: flex; flex-wrap: wrap; gap: var(--space-2);">
+          ${(project.technology_stack || []).slice(0, 4).map(tech => `<span class="badge badge-outline">${escapeHtml(tech)}</span>`).join('')}
+        </div>
+      </div>
+    </article>
+  `).join('');
+
+  // Filter functionality for solutions page (only solutions projects)
+  $$('.portfolio-tabs .tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      const filter = tab.dataset.filter;
+      $$('.portfolio-tabs .tab').forEach(t => {
+        t.classList.remove('active');
+        t.setAttribute('aria-selected', 'false');
+      });
+      tab.classList.add('active');
+      tab.setAttribute('aria-selected', 'true');
+
+      $$('.portfolio-card').forEach(card => {
+        const cardDiv = card.dataset.division;
+        const shouldShow = filter === 'all' || cardDiv === filter;
+        card.style.display = shouldShow ? '' : 'none';
+      });
+    });
+  });
+}
+
+function renderAcademyPortfolio() {
+  const { projects, divisions } = siteData;
+  const academyDiv = divisions.find(d => d.slug === 'academy');
+  const academyProjects = projects.filter(p => p.division_id === academyDiv?.id).slice(0, 6);
+
+  const container = $('#academy-portfolio-grid');
+  if (!container) return;
+
+  clearLoadingState('#academy-portfolio-grid');
+  container.innerHTML = academyProjects.map((project, index) => `
+    <article class="card card-bordered reveal portfolio-card" data-division="academy" data-category="${project.category}" style="animation-delay: ${(index + 1) * 100}ms;">
+      <div class="portfolio-card-image" style="aspect-ratio: 4/3; overflow: hidden; background: var(--color-gray-100);">
+        ${project.thumbnail_svg || '<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:var(--color-gray-400);">No Preview</div>'}
+      </div>
+      <div class="card-body">
+        <div style="display: flex; align-items: center; gap: var(--space-2); margin-bottom: var(--space-2);">
+          <span class="badge badge-primary">${escapeHtml(project.category)}</span>
+          ${getStatusBadge(project.project_status)}
+        </div>
+        <h3 style="font-size: var(--text-lg); font-weight: var(--font-semibold); color: var(--color-gray-900); margin-bottom: var(--space-2);">${escapeHtml(project.title)}</h3>
+        <p style="color: var(--color-gray-600); line-height: var(--leading-normal); margin-bottom: var(--space-4);">${escapeHtml(project.short_description)}</p>
+        <div style="display: flex; flex-wrap: wrap; gap: var(--space-2);">
+          ${(project.technology_stack || []).slice(0, 4).map(tech => `<span class="badge badge-outline">${escapeHtml(tech)}</span>`).join('')}
+        </div>
+      </div>
+    </article>
+  `).join('');
+
+  // Filter functionality for academy page
+  $$('.portfolio-tabs .tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      const filter = tab.dataset.filter;
+      $$('.portfolio-tabs .tab').forEach(t => {
+        t.classList.remove('active');
+        t.setAttribute('aria-selected', 'false');
+      });
+      tab.classList.add('active');
+      tab.setAttribute('aria-selected', 'true');
+
+      $$('.portfolio-card').forEach(card => {
+        const cardDiv = card.dataset.division;
+        const shouldShow = filter === 'all' || cardDiv === filter;
+        card.style.display = shouldShow ? '' : 'none';
+      });
+    });
+  });
+}
+
+function renderFullPortfolio() {
+  const { projects, divisions } = siteData;
+  const solutionsDiv = divisions.find(d => d.slug === 'solutions');
+
+  clearLoadingState('#portfolio-grid');
+  $('#portfolio-grid').innerHTML = projects.map((project, index) => `
+    <article class="card card-bordered reveal portfolio-card" data-division="${project.division_id === solutionsDiv?.id ? 'solutions' : 'academy'}" data-category="${project.category}" style="animation-delay: ${(index + 1) * 50}ms;">
+      <div class="portfolio-card-image" style="aspect-ratio: 4/3; overflow: hidden; background: var(--color-gray-100);">
+        ${project.thumbnail_svg || '<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:var(--color-gray-400);">No Preview</div>'}
+      </div>
+      <div class="card-body">
+        <div style="display: flex; align-items: center; gap: var(--space-2); margin-bottom: var(--space-2);">
+          <span class="badge badge-primary">${escapeHtml(project.category)}</span>
+          ${getStatusBadge(project.project_status)}
+        </div>
+        <h3 style="font-size: var(--text-lg); font-weight: var(--font-semibold); color: var(--color-gray-900); margin-bottom: var(--space-2);">${escapeHtml(project.title)}</h3>
+        <p style="color: var(--color-gray-600); line-height: var(--leading-normal); margin-bottom: var(--space-4);">${escapeHtml(project.short_description)}</p>
+        <div style="display: flex; flex-wrap: wrap; gap: var(--space-2);">
+          ${(project.technology_stack || []).slice(0, 4).map(tech => `<span class="badge badge-outline">${escapeHtml(tech)}</span>`).join('')}
+        </div>
+      </div>
+    </article>
+  `).join('');
+
+  // Tab filters
+  $$('.portfolio-tabs .tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      const filter = tab.dataset.filter;
+      $$('.portfolio-tabs .tab').forEach(t => {
+        t.classList.remove('active');
+        t.setAttribute('aria-selected', 'false');
+      });
+      tab.classList.add('active');
+      tab.setAttribute('aria-selected', 'true');
+
+      $$('.portfolio-card').forEach(card => {
+        const cardDiv = card.dataset.division;
+        const shouldShow = filter === 'all' || cardDiv === filter;
+        card.style.display = shouldShow ? '' : 'none';
+      });
+    });
+  });
+
+  // Category filters
+  $$('.category-filter').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const category = btn.dataset.category;
+      $$('.category-filter').forEach(b => {
+        b.classList.remove('active');
+        b.setAttribute('aria-pressed', 'false');
+      });
+      btn.classList.add('active');
+      btn.setAttribute('aria-pressed', 'true');
+
+      $$('.portfolio-card').forEach(card => {
+        const cardCat = card.dataset.category;
+        const shouldShow = category === 'all' || cardCat === category;
+        card.style.display = shouldShow ? '' : 'none';
+      });
+    });
+  });
+}
+
 function renderProcessPreview() {
   const { processSteps, divisions } = siteData;
   const solutionsDiv = divisions.find(d => d.slug === 'solutions');
   const solutionsSteps = processSteps.filter(p => p.division_id === solutionsDiv?.id).slice(0, 3);
 
+  clearLoadingState('#process-steps');
   $('#process-steps').innerHTML = solutionsSteps.map((step, index) => `
     <li class="reveal" style="animation-delay: ${(index + 1) * 100}ms; position: relative; padding-left: var(--space-10);">
-      <span style="position: absolute; left: 0; top: 0; width: 40px; height: 40px; border-radius: 50%; background: var(--division-color); color: var(--color-white); display: flex; align-items: center; justify-content: center; font-weight: var(--font-bold); font-size: var(--text-lg);">${step.step_number}</span>
+      <span class="process-step-number">${step.step_number}</span>
+      <h3 style="font-size: var(--text-lg); font-weight: var(--font-semibold); color: var(--color-gray-900); margin-bottom: var(--space-2);">${escapeHtml(step.title)}</h3>
+      <p style="color: var(--color-gray-600); line-height: var(--leading-relaxed);">${escapeHtml(step.description)}</p>
+    </li>
+  `).join('');
+}
+
+function renderSolutionsProcess() {
+  const { processSteps, divisions } = siteData;
+  const solutionsDiv = divisions.find(d => d.slug === 'solutions');
+  const solutionsSteps = processSteps.filter(p => p.division_id === solutionsDiv?.id);
+
+  clearLoadingState('#process-steps');
+  $('#process-steps').innerHTML = solutionsSteps.map((step, index) => `
+    <li class="reveal" style="animation-delay: ${(index + 1) * 100}ms; position: relative; padding-left: var(--space-10);">
+      <span class="process-step-number">${step.step_number}</span>
+      <h3 style="font-size: var(--text-lg); font-weight: var(--font-semibold); color: var(--color-gray-900); margin-bottom: var(--space-2);">${escapeHtml(step.title)}</h3>
+      <p style="color: var(--color-gray-600); line-height: var(--leading-relaxed);">${escapeHtml(step.description)}</p>
+    </li>
+  `).join('');
+}
+
+function renderAcademyProcess() {
+  const { processSteps, divisions } = siteData;
+  const academyDiv = divisions.find(d => d.slug === 'academy');
+  const academySteps = processSteps.filter(p => p.division_id === academyDiv?.id);
+
+  const container = $('#academy-process-steps');
+  if (!container) return;
+
+  clearLoadingState('#academy-process-steps');
+  container.innerHTML = academySteps.map((step, index) => `
+    <li class="reveal" style="animation-delay: ${(index + 1) * 100}ms; position: relative; padding-left: var(--space-10);">
+      <span class="process-step-number">${step.step_number}</span>
       <h3 style="font-size: var(--text-lg); font-weight: var(--font-semibold); color: var(--color-gray-900); margin-bottom: var(--space-2);">${escapeHtml(step.title)}</h3>
       <p style="color: var(--color-gray-600); line-height: var(--leading-relaxed);">${escapeHtml(step.description)}</p>
     </li>
@@ -264,6 +543,68 @@ function renderContactInfo() {
     <p><a href="mailto:${email}" style="color: var(--color-gray-400);">${escapeHtml(email)}</a></p>
     <p>${escapeHtml(hours)}</p>
   `;
+
+  // Contact page specific elements
+  if ($('#contact-location')) $('#contact-location').textContent = location;
+  if ($('#contact-hours')) $('#contact-hours').textContent = hours;
+}
+
+function renderValues() {
+  const { companyValues } = siteData;
+  const container = $('#values-grid');
+  if (!container) return;
+
+  clearLoadingState('#values-grid');
+  container.innerHTML = companyValues.map((value, index) => `
+    <article class="card card-bordered reveal value-card" role="listitem" style="animation-delay: ${(index + 1) * 100}ms;">
+      <div class="icon icon-xl" style="color: var(--division-color); margin-bottom: var(--space-4);" aria-hidden="true">
+        <!-- Icon would be loaded from data -->
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+      </div>
+      <h3 style="font-size: var(--text-xl); font-weight: var(--font-semibold); color: var(--color-gray-900); margin-bottom: var(--space-3);">${escapeHtml(value.title)}</h3>
+      <p style="color: var(--color-gray-600); line-height: var(--leading-relaxed);">${escapeHtml(value.description)}</p>
+    </article>
+  `).join('');
+}
+
+function renderTeam() {
+  const { teamMembers } = siteData;
+  const container = $('#team-grid');
+  if (!container) return;
+
+  clearLoadingState('#team-grid');
+  container.innerHTML = teamMembers.map((member, index) => `
+    <article class="card card-bordered reveal team-card" role="listitem" style="animation-delay: ${(index + 1) * 100}ms;">
+      <div class="card-body" style="padding: var(--space-6);">
+        ${member.photo_url ? `<img src="${escapeHtml(member.photo_url)}" alt="" class="team-photo" loading="lazy">` : '<div class="team-photo" style="background: var(--color-gray-200); display: flex; align-items: center; justify-content: center; color: var(--color-gray-400);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width: 40px; height: 40px;"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg></div>'}
+        <h3 style="font-size: var(--text-lg); font-weight: var(--font-semibold); color: var(--color-gray-900); margin-bottom: var(--space-1);">${escapeHtml(member.name)}</h3>
+        <p class="team-role">${escapeHtml(member.role)}</p>
+        <p class="team-bio">${escapeHtml(member.bio || '')}</p>
+        <div class="team-socials">
+          ${member.linkedin_url ? `<a href="${escapeHtml(member.linkedin_url)}" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg></a>` : ''}
+          ${member.github_url ? `<a href="${escapeHtml(member.github_url)}" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg></a>` : ''}
+          ${member.twitter_url ? `<a href="${escapeHtml(member.twitter_url)}" target="_blank" rel="noopener noreferrer" aria-label="Twitter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 3a10.9 10.9 0 0 1-3.14 1.53 4.48 4.48 0 0 0-7.86 3v1A10.66 10.66 0 0 1 3 4s-4 9 5 13a11.64 11.64 0 0 1-7 2c9 5 20 0 20-11.5a4.5 4.5 0 0 0-.08-.83A7.72 7.72 0 0 0 23 3z"/></svg></a>` : ''}
+        </div>
+      </div>
+    </article>
+  `).join('');
+}
+
+function renderAcademyFAQ() {
+  const { faqs, divisions } = siteData;
+  const academyDiv = divisions.find(d => d.slug === 'academy');
+  const academyFaqs = faqs.filter(f => f.division_id === academyDiv?.id);
+
+  const container = $('#academy-faq-grid');
+  if (!container) return;
+
+  clearLoadingState('#academy-faq-grid');
+  container.innerHTML = academyFaqs.map((faq, index) => `
+    <details class="faq-item reveal" style="animation-delay: ${(index + 1) * 50}ms;">
+      <summary>${escapeHtml(faq.question)}</summary>
+      <div class="faq-answer">${escapeHtml(faq.answer)}</div>
+    </details>
+  `).join('');
 }
 
 function renderStructuredData() {
@@ -273,7 +614,7 @@ function renderStructuredData() {
     "@type": "LocalBusiness",
     "name": siteSettings.site_name || "G & T Core",
     "description": siteSettings.meta_description || "G&T Core provides custom software development, web applications, IT consultancy and technology education in Nairobi, Kenya.",
-    "url": "https://gandtcore.example.com/",
+    "url": "https://gandtcore.com/",
     "telephone": contactInfo.call_number || "+254734994754",
     "email": contactInfo.email || "hello@gandtcore.com",
     "address": {
@@ -442,8 +783,7 @@ async function submitBusinessInquiry(form, submitBtn, statusEl) {
     showToast('Submission failed. Please try again.', 'error');
   } finally {
     submitBtn.classList.remove('btn-loading');
-    const validators = { name: true, email: true, phone: true, service: true, project_description: true };
-    submitBtn.disabled = Object.keys(validators).some(k => !validators[k]);
+    submitBtn.disabled = false;
   }
 }
 
@@ -490,6 +830,7 @@ async function submitAcademyInquiry(form, submitBtn, statusEl) {
     showToast('Submission failed. Please try again.', 'error');
   } finally {
     submitBtn.classList.remove('btn-loading');
+    submitBtn.disabled = false;
   }
 }
 
@@ -524,6 +865,7 @@ async function submitGeneralInquiry(form, submitBtn, statusEl) {
       showToast('Submission failed.', 'error');
     } finally {
       submitBtn.classList.remove('btn-loading');
+      submitBtn.disabled = false;
     }
   } else {
     // Use WhatsApp fallback
@@ -607,13 +949,9 @@ function initNavigation() {
   const handleNavScroll = () => {
     const currentScrollY = window.scrollY;
     if (currentScrollY > 20) {
-      nav.style.background = 'rgba(255, 255, 255, 0.95)';
-      nav.style.borderBottomColor = 'var(--color-gray-200)';
-      nav.style.boxShadow = 'var(--shadow-md)';
+      nav.classList.add('scrolled');
     } else {
-      nav.style.background = 'var(--color-white)';
-      nav.style.borderBottomColor = 'transparent';
-      nav.style.boxShadow = 'none';
+      nav.classList.remove('scrolled');
     }
     lastScrollY = currentScrollY;
   };
@@ -721,15 +1059,35 @@ function initDivisionCards() {
 // MAIN INITIALIZATION
 // ========================================
 async function init() {
+  // Show loading states immediately
+  showLoadingState('#services-grid');
+  showLoadingState('#academy-services-grid');
+  showLoadingState('#portfolio-grid');
+  showLoadingState('#academy-portfolio-grid');
+  showLoadingState('#process-steps');
+  showLoadingState('#academy-process-steps');
+  showLoadingState('#values-grid');
+  showLoadingState('#team-grid');
+  showLoadingState('#academy-faq-grid');
+
   const loaded = await fetchAllData();
   if (!loaded) return;
 
   renderHero();
   renderDivisionSelector();
   renderServicesPreview();
+  renderAcademyServices();
   renderPortfolioPreview();
+  renderSolutionsPortfolio();
+  renderAcademyPortfolio();
+  renderFullPortfolio();
   renderProcessPreview();
+  renderSolutionsProcess();
+  renderAcademyProcess();
   renderContactInfo();
+  renderValues();
+  renderTeam();
+  renderAcademyFAQ();
   renderStructuredData();
   renderYear();
 

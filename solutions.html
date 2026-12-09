@@ -8,7 +8,7 @@
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <script type="module" src="app.js" defer></script>
 </head>
@@ -43,14 +43,14 @@
 
   <main id="main" role="main">
     <!-- Page Hero -->
-    <section class="page-hero" style="background: linear-gradient(135deg, var(--division-solutions-bg) 0%, var(--division-solutions-bg-hover) 100%);">
+    <section class="page-hero" style="background: linear-gradient(135deg, var(--division-solutions-bg) 0%, var(--division-solutions-bg-hover) 100%);" data-division="solutions">
       <div class="container">
         <div class="page-hero-content reveal">
           <span class="badge badge-primary" style="background: var(--division-solutions-light); color: var(--division-solutions);">G & T Core Solutions</span>
           <h1 class="page-hero-title" id="solutions-hero-title">Business Solutions That Scale</h1>
           <p class="page-hero-subtitle" id="solutions-hero-sub">We design and develop intelligent digital solutions that help businesses streamline operations, improve efficiency and grow with confidence.</p>
           <div class="page-hero-actions">
-            <a href="#contact" class="btn btn-primary">
+            <a href="contact.html" class="btn btn-primary">
               <span class="btn-text">Start a Project</span>
               <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
             </a>
@@ -64,7 +64,7 @@
     </section>
 
     <!-- Services Overview -->
-    <section class="section" aria-labelledby="services-heading">
+    <section class="section" aria-labelledby="services-heading" data-division="solutions">
       <div class="container">
         <header class="section-header reveal">
           <span class="section-tag badge badge-primary" style="background: var(--division-solutions-light); color: var(--division-solutions);">Our Services</span>
@@ -86,7 +86,7 @@
     </section>
 
     <!-- Process -->
-    <section class="section section-muted" aria-labelledby="process-heading">
+    <section class="section section-muted" aria-labelledby="process-heading" data-division="solutions">
       <div class="container">
         <header class="section-header reveal">
           <span class="section-tag badge badge-primary" style="background: var(--division-solutions-light); color: var(--division-solutions);">Our Process</span>
@@ -103,7 +103,7 @@
     </section>
 
     <!-- Featured Projects -->
-    <section class="section" aria-labelledby="featured-heading">
+    <section class="section" aria-labelledby="featured-heading" data-division="solutions">
       <div class="container">
         <header class="section-header reveal">
           <span class="section-tag badge badge-primary" style="background: var(--division-solutions-light); color: var(--division-solutions);">Recent Work</span>
@@ -130,7 +130,7 @@
     </section>
 
     <!-- CTA Section -->
-    <section class="section" style="background: linear-gradient(135deg, var(--division-solutions) 0%, #059669 100%);" aria-labelledby="cta-heading">
+    <section class="section" style="background: linear-gradient(135deg, var(--division-solutions) 0%, #059669 100%);" aria-labelledby="cta-heading" data-division="solutions">
       <div class="container">
         <div class="cta-card reveal" style="text-align: center; max-width: 800px; margin: 0 auto;">
           <h2 id="cta-heading" style="color: var(--color-white); font-size: var(--text-3xl); font-weight: var(--font-bold); margin-bottom: var(--space-4);">Ready to Build Your Solution?</h2>

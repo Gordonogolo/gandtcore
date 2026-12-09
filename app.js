@@ -1041,7 +1041,11 @@ function initFormAutosave() {
 function initDivisionCards() {
   $$('.division-card').forEach(card => {
     card.addEventListener('click', (e) => {
-      if (e.target.tagName === 'A' || e.target.closest('a')) return;
+      // If clicking directly on a link, let it handle naturally
+      if (e.target.tagName === 'A') return;
+      // If clicking on something inside a link, let it bubble
+      if (e.target.closest('a')) return;
+      // Otherwise, trigger the primary link in the card
       const link = card.querySelector('a[href]');
       if (link) link.click();
     });
@@ -1051,6 +1055,10 @@ function initDivisionCards() {
         const link = card.querySelector('a[href]');
         if (link) link.click();
       }
+    });
+    // Ensure links inside card are always clickable
+    card.querySelectorAll('a[href]').forEach(link => {
+      link.style.pointerEvents = 'auto';
     });
   });
 }

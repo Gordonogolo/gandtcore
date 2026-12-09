@@ -2077,6 +2077,18 @@ hr {
   text-decoration: none;
   color: inherit;
   height: 100%;
+  cursor: pointer;
+  transition: border-color var(--transition-normal), box-shadow var(--transition-normal);
+}
+
+.division-card:hover {
+  border-color: var(--division-color);
+  box-shadow: var(--shadow-lg);
+}
+
+.division-card:focus-visible {
+  outline: 3px solid var(--division-color);
+  outline-offset: 3px;
 }
 
 .division-card .card-body {

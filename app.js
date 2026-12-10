@@ -58,9 +58,9 @@ const getStatusBadge = (status) => {
 const serviceWhatsAppMessage = (service) => {
   const base = 'Hi G & T Core, I would like to ask about ';
   const map = {
-    'business-website': 'Business Website',
-    'stock-pos': 'Stock & POS with M-Pesa',
-    'school-system': 'School System',
+    'web-development': 'Business Website',
+    'custom-software': 'Stock and POS with M-Pesa',
+    'web-applications': 'School Systems',
     'programming-mentorship': 'Programming Mentorship',
     'project-guidance': 'Project Guidance'
   };

@@ -43,7 +43,7 @@ const escapeHtml = (str) => {
     .replace(/'/g, '&#039;');
 };
 
-const whatsappUrl = (message) => `https://wa.me/254794843896?text=${encodeURIComponent(message)}`;
+const whatsappUrl = (message) => `https://wa.me/254707881102?text=${encodeURIComponent(message)}`;
 
 const getStatusBadge = (status) => {
   const labels = {
@@ -164,7 +164,7 @@ function renderHero() {
 
   if ($('#hero-title')) $('#hero-title').textContent = siteSettings.parent_tagline || 'Simple software for Kenyan businesses';
   if ($('#hero-subheadline')) $('#hero-subheadline').textContent = solutionsDiv?.hero_subheadline || 'We build business websites, stock & POS systems with M-Pesa, and school management systems. Based in Nairobi.';
-  if ($('#hero-cta-primary')) $('#hero-cta-primary').href = `https://wa.me/254794843896?text=${encodeURIComponent('Hi G & T Core, I would like to ask about your services.')}`;
+  if ($('#hero-cta-primary')) $('#hero-cta-primary').href = `https://wa.me/254707881102?text=${encodeURIComponent('Hi G & T Core, I would like to ask about your services.')}`;
   if ($('#hero-cta-primary .btn-text')) $('#hero-cta-primary .btn-text').textContent = 'Message on WhatsApp';
   if ($('#hero-cta-secondary')) $('#hero-cta-secondary').href = '/solutions';
   if ($('#hero-cta-secondary .btn-text')) $('#hero-cta-secondary .btn-text').textContent = 'View Services';
@@ -504,8 +504,8 @@ function renderWhatsAppQuickLinks() {
 
 function renderContactInfo() {
   const { contactInfo } = siteData;
-  const whatsappNum = contactInfo.whatsapp_number || '+254794843896';
-  const callNum = contactInfo.call_number || '+254734994754';
+  const whatsappNum = contactInfo.whatsapp_number || '+254707881102';
+  const callNum = contactInfo.call_number || '+254741277272';
   const email = contactInfo.email || 'gordonogolo1@gmail.com';
   const location = contactInfo.location || 'Nairobi, Kenya';
   const hours = contactInfo.hours || 'Mon–Sat, 8:00 AM – 6:00 PM (EAT)';
@@ -537,7 +537,7 @@ function renderStructuredData() {
     "name": siteSettings.site_name || "G & T Core",
     "description": siteSettings.meta_description || "Business websites, stock & POS systems with M-Pesa, and school management systems in Nairobi, Kenya.",
     "url": "https://gandtcore-1113e.web.app/",
-    "telephone": contactInfo.call_number || "+254734994754",
+    "telephone": contactInfo.call_number || "+254741277272",
     "email": contactInfo.email || "gordonogolo1@gmail.com",
     "address": {
       "@type": "PostalAddress",

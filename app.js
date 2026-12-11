@@ -506,7 +506,7 @@ function renderContactInfo() {
   const { contactInfo } = siteData;
   const whatsappNum = contactInfo.whatsapp_number || '+254794843896';
   const callNum = contactInfo.call_number || '+254734994754';
-  const email = contactInfo.email || '[YOUR WORKING EMAIL]';
+  const email = contactInfo.email || 'gordonogolo1@gmail.com';
   const location = contactInfo.location || 'Nairobi, Kenya';
   const hours = contactInfo.hours || 'Mon–Sat, 8:00 AM – 6:00 PM (EAT)';
 
@@ -538,7 +538,7 @@ function renderStructuredData() {
     "description": siteSettings.meta_description || "Business websites, stock & POS systems with M-Pesa, and school management systems in Nairobi, Kenya.",
     "url": "https://gandtcore-1113e.web.app/",
     "telephone": contactInfo.call_number || "+254734994754",
-    "email": contactInfo.email || "[YOUR WORKING EMAIL]",
+    "email": contactInfo.email || "gordonogolo1@gmail.com",
     "address": {
       "@type": "PostalAddress",
       "addressLocality": "Nairobi",

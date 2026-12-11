@@ -274,7 +274,7 @@ function renderPortfolioPreview() {
           ${getStatusBadge(project.project_status)}
         </div>
         <h3 style="font-size: var(--text-lg); font-weight: var(--font-semibold); color: var(--color-gray-900); margin-bottom: var(--space-2);">${escapeHtml(project.title)}</h3>
-        <p style="color: var(--color-gray-600); line-height: var(--leading-normal); margin-bottom: var(--space-4);">${escapeHtml(project.short_description)}</p>
+        <p style="color: var(--color-gray-600); line-height: var(--leading-normal); margin-bottom: var(--space-4);">${escapeHtml(project.short_description)}</p>${project.project_url ? `<a href="${escapeHtml(project.project_url)}" class="btn btn-primary" style="margin-bottom:12px">Open demo</a>` : ''}
         <div style="display: flex; flex-wrap: wrap; gap: var(--space-2);">
           ${(project.technology_stack || []).slice(0, 4).map(tech => `<span class="badge badge-outline">${escapeHtml(tech)}</span>`).join('')}
         </div>
@@ -322,7 +322,7 @@ function renderSolutionsPortfolio() {
           ${getStatusBadge(project.project_status)}
         </div>
         <h3 style="font-size: var(--text-lg); font-weight: var(--font-semibold); color: var(--color-gray-900); margin-bottom: var(--space-2);">${escapeHtml(project.title)}</h3>
-        <p style="color: var(--color-gray-600); line-height: var(--leading-normal); margin-bottom: var(--space-4);">${escapeHtml(project.short_description)}</p>
+        <p style="color: var(--color-gray-600); line-height: var(--leading-normal); margin-bottom: var(--space-4);">${escapeHtml(project.short_description)}</p>${project.project_url ? `<a href="${escapeHtml(project.project_url)}" class="btn btn-primary" style="margin-bottom:12px">Open demo</a>` : ''}
         <div style="display: flex; flex-wrap: wrap; gap: var(--space-2);">
           ${(project.technology_stack || []).slice(0, 4).map(tech => `<span class="badge badge-outline">${escapeHtml(tech)}</span>`).join('')}
         </div>
@@ -369,7 +369,7 @@ function renderAcademyPortfolio() {
           ${getStatusBadge(project.project_status)}
         </div>
         <h3 style="font-size: var(--text-lg); font-weight: var(--font-semibold); color: var(--color-gray-900); margin-bottom: var(--space-2);">${escapeHtml(project.title)}</h3>
-        <p style="color: var(--color-gray-600); line-height: var(--leading-normal); margin-bottom: var(--space-4);">${escapeHtml(project.short_description)}</p>
+        <p style="color: var(--color-gray-600); line-height: var(--leading-normal); margin-bottom: var(--space-4);">${escapeHtml(project.short_description)}</p>${project.project_url ? `<a href="${escapeHtml(project.project_url)}" class="btn btn-primary" style="margin-bottom:12px">Open demo</a>` : ''}
         <div style="display: flex; flex-wrap: wrap; gap: var(--space-2);">
           ${(project.technology_stack || []).slice(0, 4).map(tech => `<span class="badge badge-outline">${escapeHtml(tech)}</span>`).join('')}
         </div>

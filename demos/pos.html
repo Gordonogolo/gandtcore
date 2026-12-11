@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stock and Till Demo | G&amp;T Core</title>
+<meta name="description" content="Try a demo shop till with stock tracking and simulated M-Pesa.">
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.4 system-ui,sans-serif;background:#f8fafc;color:#0f172a}
+header,main{max-width:980px;margin:auto;padding:16px}header a{color:#047857}h1{margin:8px 0;font-size:1.5rem}h2{font-size:1.1rem;margin:0 0 8px}
+.note{background:#fef3c7;padding:10px;border-radius:8px}
+main{display:grid;grid-template-columns:3fr 2fr;gap:16px}@media(max-width:700px){main{grid-template-columns:1fr}}
+section{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:14px;margin-bottom:16px}
+#products{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+button,input{font:inherit;min-height:44px;border-radius:8px;border:1px solid #cbd5e1;padding:8px 12px}
+button{background:#fff;cursor:pointer;color:inherit}button:disabled{opacity:.45;cursor:default}
+.primary{background:#047857;border-color:#047857;color:#fff;width:100%;margin-top:8px}
+.product{text-align:left}.low{color:#b91c1c;font-weight:600}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #f1f5f9}
+input{width:100%;margin-top:8px}#message{margin-top:10px;font-weight:600}
+</style>
+</head>
+<body>
+<header>
+  <a href="../index.html">&larr; Back to G&amp;T Core</a>
+  <h1>Shop stock and till</h1>
+  <p class="note"><strong>Demo only.</strong> Sample products. M-Pesa is simulated: no money moves and no phone is contacted. Your changes stay in this browser.</p>
+</header>
+<main>
+  <div>
+    <section><h2>Tap a product to sell</h2><div id="products"></div></section>
+    <section><h2>Stock</h2><div id="stock"></div></section>
+  </div>
+  <div>
+    <section>
+      <h2>Current sale</h2><div id="cart"></div>
+      <div class="row"><strong>Total</strong><strong id="total"></strong></div>
+      <button class="primary" id="cash">Paid in cash</button>
+      <button class="primary" id="mpesa">Simulate M-Pesa payment</button>
+      <div id="message" role="status"></div>
+    </section>
+    <section><h2>Sales summary</h2><div id="summary"></div><button id="reset">Reset demo</button></section>
+    <section><h2>Want this for your shop?</h2><a href="https://wa.me/254794843896?text=Hi%20G%26T%20Core%2C%20I%20tried%20the%20stock%20demo.">Message us on WhatsApp</a></section>
+  </div>
+</main>
+<script>
+const seed = () => ({
+  products: [['Maize flour 2kg',210,20],['Sugar 1kg',180,15],['Cooking oil 1L',320,8],['Milk 500ml',65,30],['Bread',70,6],['Bar soap',150,12]]
+    .map(([name,price,qty]) => ({name,price,qty})),
+  sales: []
+});
+let data;
+try { data = JSON.parse(localStorage.getItem('gt-pos')); } catch {}
+if (!data || !data.products) data = seed();
+let cart = {}, busy = false;
+const el = id => document.getElementById(id);
+const money = n => 'KES ' + n.toLocaleString('en-KE');
+const save = () => { try { localStorage.setItem('gt-pos', JSON.stringify(data)); } catch {} };
+const total = () => Object.entries(cart).reduce((s,[i,q]) => s + data.products[i].price * q, 0);
+const row = (text, button) => { const d = document.createElement('div'); d.className = 'row';
+  const s = document.createElement('span'); s.textContent = text; d.append(s); if (button) d.append(button); return d; };
+const button = (label, action) => { const b = document.createElement('button'); b.textContent = label; b.onclick = action; b.disabled = busy; return b; };
+
+function render() {
+  el('products').replaceChildren(...data.products.map((p,i) => {
+    const left = p.qty - (cart[i] || 0);
+    const b = button(`${p.name} · ${money(p.price)} · ${left} left`, () => { cart[i] = (cart[i] || 0) + 1; el('message').textContent = ''; render(); });
+    b.className = 'product'; b.disabled = busy || left < 1; return b;
+  }));
+  el('stock').replaceChildren(...data.products.map(p => {
+    const r = row(`${p.name}: ${p.qty}${p.qty <= 5 ? ' (low stock)' : ''}`, button('Restock +10', () => { p.qty += 10; save(); render(); }));
+    if (p.qty <= 5) r.classList.add('low'); return r;
+  }));
+  const lines = Object.entries(cart).map(([i,q]) => row(`${q} × ${data.products[i].name}`,
+    button('Remove one', () => { if (--cart[i] < 1) delete cart[i]; render(); })));
+  el('cart').replaceChildren(...(lines.length ? lines : [row('No items yet')]));
+  el('total').textContent = money(total());
+  el('cash').disabled = el('mpesa').disabled = busy || !lines.length;
+  el('reset').disabled = busy;
+  const sum = m => data.sales.filter(s => s.method === m).reduce((a,s) => a + s.total, 0);
+  el('summary').replaceChildren(row(`Sales made: ${data.sales.length}`), row(`Cash: ${money(sum('Cash'))}`), row(`M-Pesa (simulated): ${money(sum('M-Pesa'))}`));
+}
+function complete(method) {
+  const amount = total();
+  for (const [i,q] of Object.entries(cart)) data.products[i].qty -= q;
+  data.sales.push({method, total: amount}); cart = {}; busy = false; save(); render();
+  el('message').textContent = `${method} sale of ${money(amount)} recorded${method === 'M-Pesa' ? ' (simulated)' : ''}.`;
+}
+el('cash').onclick = () => complete('Cash');
+el('mpesa').onclick = () => { busy = true; render(); el('message').textContent = 'Simulating a payment prompt…'; setTimeout(() => complete('M-Pesa'), 2000); };
+el('reset').onclick = () => { data = seed(); cart = {}; el('message').textContent = ''; save(); render(); };
+render();
+</script>
+</body>
+</html>

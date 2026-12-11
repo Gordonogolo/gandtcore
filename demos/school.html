@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>School fees Demo | G&amp;T Core</title>
+<style>*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,sans-serif;background:#f8fafc;color:#0f172a}main{max-width:760px;margin:auto;padding:16px}a{color:#047857}h1{font-size:1.5rem;margin:8px 0}.note{background:#fef3c7;padding:10px;border-radius:8px}section{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:14px;margin:12px 0}input,select,button{font:inherit;min-height:44px;border-radius:8px;border:1px solid #cbd5e1;padding:8px 12px;background:#fff;color:inherit;width:100%;margin-top:8px}button{cursor:pointer}.primary{background:#047857;color:#fff;border-color:#047857}.row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #f1f5f9}.owed{color:#b91c1c}</style>
+</head>
+<body><main>
+<a href="/demos">&larr; All demos</a>
+<h1>School fees</h1>
+<p class="note"><strong>Demo only.</strong> Made-up pupils and fees. No money moves. Refresh the page to start again.</p>
+<section><strong>Record a payment</strong><select id="pupil" aria-label="Pupil"></select><input id="amount" type="number" min="1" placeholder="Amount in KES" aria-label="Amount in KES"><button class="primary" id="pay">Record payment</button><div id="msg" role="status"></div></section><section><strong>Fee balances</strong><div id="list"></div><div id="sum"></div></section>
+<section><strong>Want this for your business?</strong><br><a href="https://wa.me/254794843896?text=Hi%20G%26T%20Core%2C%20I%20tried%20a%20demo.">Message us on WhatsApp</a></section>
+</main>
+<script>
+const el = id => document.getElementById(id);
+const row = (a, b, cls) => { const d = document.createElement('div'); d.className = 'row';
+  for (const t of [a, b]) { const s = document.createElement('span'); s.textContent = t; d.append(s); }
+  if (cls) d.className += ' ' + cls; return d; };
+const pupils = [['Pupil A, Grade 4',18000,12000],['Pupil B, Grade 5',19500,19500],['Pupil C, Grade 6',21000,5000],['Pupil D, Grade 7',24000,16000]].map(([name,fee,paid]) => ({name,fee,paid}));
+const money = n => 'KES ' + n.toLocaleString('en-KE');
+function render() {
+  const i = el('pupil').value || 0;
+  el('pupil').replaceChildren(...pupils.map((p,n) => new Option(p.name, n))); el('pupil').value = i;
+  el('list').replaceChildren(...pupils.map(p => p.paid < p.fee ? row(p.name, 'Balance ' + money(p.fee - p.paid), 'owed') : row(p.name, 'Cleared')));
+  el('sum').replaceChildren(row('Total outstanding', money(pupils.reduce((s,p) => s + p.fee - p.paid, 0))));
+}
+el('pay').onclick = () => {
+  const p = pupils[el('pupil').value], amount = Number(el('amount').value);
+  if (!(amount > 0) || amount > p.fee - p.paid) { el('msg').textContent = 'Enter an amount up to the balance of ' + money(p.fee - p.paid) + '.'; return; }
+  p.paid += amount; el('amount').value = ''; el('msg').textContent = 'Recorded ' + money(amount) + ' for ' + p.name + '.'; render();
+};
+render();
+</script>
+</body>
+</html>

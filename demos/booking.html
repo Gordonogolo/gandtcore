@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Appointment booking Demo | G&amp;T Core</title>
+<style>*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,sans-serif;background:#f8fafc;color:#0f172a}main{max-width:760px;margin:auto;padding:16px}a{color:#047857}h1{font-size:1.5rem;margin:8px 0}.note{background:#fef3c7;padding:10px;border-radius:8px}section{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:14px;margin:12px 0}input,select,button{font:inherit;min-height:44px;border-radius:8px;border:1px solid #cbd5e1;padding:8px 12px;background:#fff;color:inherit;width:100%;margin-top:8px}button{cursor:pointer}.primary{background:#047857;color:#fff;border-color:#047857}.row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #f1f5f9}.owed{color:#b91c1c}</style>
+</head>
+<body><main>
+<a href="/demos">&larr; All demos</a>
+<h1>Appointment booking</h1>
+<p class="note"><strong>Demo only.</strong> Sample salon. No booking or message is actually sent. Refresh the page to start again.</p>
+<section><strong>Book a visit</strong><select id="service" aria-label="Service"><option>Haircut (KES 300)</option><option>Braiding (KES 1,500)</option><option>Manicure (KES 600)</option></select><select id="time" aria-label="Time"></select><input id="name" placeholder="Name (use a made-up one)" aria-label="Name"><button class="primary" id="book">Book appointment</button><div id="msg" role="status"></div></section><section><strong>Today's bookings</strong><div id="list"></div></section>
+<section><strong>Want this for your business?</strong><br><a href="https://wa.me/254794843896?text=Hi%20G%26T%20Core%2C%20I%20tried%20a%20demo.">Message us on WhatsApp</a></section>
+</main>
+<script>
+const el = id => document.getElementById(id);
+const row = (a, b, cls) => { const d = document.createElement('div'); d.className = 'row';
+  for (const t of [a, b]) { const s = document.createElement('span'); s.textContent = t; d.append(s); }
+  if (cls) d.className += ' ' + cls; return d; };
+const slots = ['9:00 AM','10:00 AM','11:00 AM','12:00 PM','2:00 PM','3:00 PM','4:00 PM'];
+const bookings = [{time:'9:00 AM',name:'Sample client',service:'Haircut (KES 300)'}];
+function render() {
+  const free = slots.filter(t => !bookings.some(b => b.time === t));
+  el('time').replaceChildren(...free.map(t => new Option(t))); el('book').disabled = !free.length;
+  el('list').replaceChildren(...[...bookings].sort((a,b) => slots.indexOf(a.time) - slots.indexOf(b.time)).map(b => row(b.time + ' · ' + b.name, b.service)));
+}
+el('book').onclick = () => {
+  const name = el('name').value.trim();
+  if (!name) { el('msg').textContent = 'Please enter a name.'; return; }
+  bookings.push({time: el('time').value, name, service: el('service').value});
+  el('msg').textContent = 'Booked for ' + el('time').value + '.'; el('name').value = ''; render();
+};
+render();
+</script>
+</body>
+</html>

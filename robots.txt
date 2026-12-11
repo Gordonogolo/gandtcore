@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://gandtcore-1113e.web.app/sitemap.xml

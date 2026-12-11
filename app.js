@@ -811,7 +811,6 @@ async function init() {
   showLoadingState('#services-grid');
   showLoadingState('#academy-services-grid');
   showLoadingState('#portfolio-grid');
-  showLoadingState('#academy-portfolio-grid');
   showLoadingState('#process-steps');
   showLoadingState('#academy-process-steps');
   showLoadingState('#problems-grid');
@@ -829,7 +828,6 @@ async function init() {
   renderAcademyServices();
   renderPortfolioPreview();
   renderSolutionsPortfolio();
-  renderAcademyPortfolio();
   renderProcessPreview();
   renderSolutionsProcess();
   renderAcademyProcess();

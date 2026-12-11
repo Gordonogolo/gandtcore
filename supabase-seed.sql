@@ -38,7 +38,7 @@ ON CONFLICT (id) DO UPDATE SET
 -- CONTACT INFO (single row, update by id=1 or insert)
 -- ========================================
 INSERT INTO contact_info (id, whatsapp_number, call_number, email, location, hours, whatsapp_default_message) VALUES
-(1, '+254794843896', '+254734994754', '[YOUR WORKING EMAIL]', 'Nairobi, Kenya', 'Mon–Sat, 8:00 AM – 6:00 PM (EAT)', 'Hi G & T Core, I would like to ask about your services.')
+(1, '+254794843896', '+254734994754', 'gordonogolo1@gmail.com', 'Nairobi, Kenya', 'Mon–Sat, 8:00 AM – 6:00 PM (EAT)', 'Hi G & T Core, I would like to ask about your services.')
 ON CONFLICT (id) DO UPDATE SET
   whatsapp_number = EXCLUDED.whatsapp_number,
   call_number = EXCLUDED.call_number,

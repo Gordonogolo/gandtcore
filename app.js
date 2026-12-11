@@ -158,27 +158,28 @@ function clearLoadingState(containerSelector) {
 // RENDER FUNCTIONS
 // ========================================
 function renderHero() {
+  if (!$('#hero-title')) return; // home page only
   const { siteSettings, divisions } = siteData;
   const solutionsDiv = divisions.find(d => d.slug === 'solutions');
 
-  $('#hero-title').textContent = siteSettings.parent_tagline || 'Simple software for Kenyan businesses';
-  $('#hero-subheadline').textContent = solutionsDiv?.hero_subheadline || 'We build business websites, stock & POS systems with M-Pesa, and school management systems. Based in Nairobi.';
-  $('#hero-cta-primary').href = `https://wa.me/254794843896?text=${encodeURIComponent('Hi G & T Core, I would like to ask about your services.')}`;
-  $('#hero-cta-primary .btn-text').textContent = 'Message on WhatsApp';
-  $('#hero-cta-secondary').href = '/solutions';
-  $('#hero-cta-secondary .btn-text').textContent = 'View Services';
-  $('#hero-label').textContent = siteSettings.site_name || 'G & T Core';
+  if ($('#hero-title')) $('#hero-title').textContent = siteSettings.parent_tagline || 'Simple software for Kenyan businesses';
+  if ($('#hero-subheadline')) $('#hero-subheadline').textContent = solutionsDiv?.hero_subheadline || 'We build business websites, stock & POS systems with M-Pesa, and school management systems. Based in Nairobi.';
+  if ($('#hero-cta-primary')) $('#hero-cta-primary').href = `https://wa.me/254794843896?text=${encodeURIComponent('Hi G & T Core, I would like to ask about your services.')}`;
+  if ($('#hero-cta-primary .btn-text')) $('#hero-cta-primary .btn-text').textContent = 'Message on WhatsApp';
+  if ($('#hero-cta-secondary')) $('#hero-cta-secondary').href = '/solutions';
+  if ($('#hero-cta-secondary .btn-text')) $('#hero-cta-secondary .btn-text').textContent = 'View Services';
+  if ($('#hero-label')) $('#hero-label').textContent = siteSettings.site_name || 'G & T Core';
 
   // Update page title and meta
   document.title = `${siteSettings.site_name || 'G & T Core'} | ${siteSettings.parent_tagline || 'Simple software for Kenyan businesses'}`;
-  $('#page-title').textContent = document.title;
-  $('#og-title').setAttribute('content', document.title);
-  $('#og-description').setAttribute('content', solutionsDiv?.hero_subheadline || '');
+  if ($('#page-title')) $('#page-title').textContent = document.title;
+  $('#og-title')?.setAttribute('content', document.title);
+  $('#og-description')?.setAttribute('content', solutionsDiv?.hero_subheadline || '');
 
   // Update nav brand
-  $('#nav-brand').textContent = siteSettings.site_name || 'G & T Core';
-  $('#footer-brand').textContent = siteSettings.site_name || 'G & T Core';
-  $('#footer-tagline').textContent = siteSettings.parent_tagline || 'Simple software for Kenyan businesses';
+  if ($('#nav-brand')) $('#nav-brand').textContent = siteSettings.site_name || 'G & T Core';
+  if ($('#footer-brand')) $('#footer-brand').textContent = siteSettings.site_name || 'G & T Core';
+  if ($('#footer-tagline')) $('#footer-tagline').textContent = siteSettings.parent_tagline || 'Simple software for Kenyan businesses';
 }
 
 function renderProblemsWeSolve() {
@@ -208,6 +209,8 @@ function renderServicesPreview() {
   const { services, divisions } = siteData;
   const solutionsDiv = divisions.find(d => d.slug === 'solutions');
   const solutionsServices = services.filter(s => s.division_id === solutionsDiv?.id);
+
+  if (!$('#services-grid')) return;
 
   clearLoadingState('#services-grid');
   $('#services-grid').innerHTML = solutionsServices.map((service, index) => `
@@ -257,6 +260,8 @@ function renderPortfolioPreview() {
   const { projects } = siteData;
   const featuredProjects = projects.filter(p => p.is_featured).slice(0, 6);
 
+  if (!$('#portfolio-grid')) return;
+
   clearLoadingState('#portfolio-grid');
   $('#portfolio-grid').innerHTML = featuredProjects.map((project, index) => `
     <article class="card card-bordered reveal portfolio-card" data-division="${project.division_id === (siteData.divisions.find(d => d.slug === 'solutions')?.id) ? 'solutions' : 'academy'}" data-category="${project.category}" style="animation-delay: ${(index + 1) * 100}ms;">
@@ -303,7 +308,7 @@ function renderSolutionsPortfolio() {
   const solutionsProjects = projects.filter(p => p.division_id === solutionsDiv?.id);
 
   const container = $('#portfolio-grid');
-  if (!container) return;
+  if (!container || !window.location.pathname.includes('solutions')) return;
 
   clearLoadingState('#portfolio-grid');
   container.innerHTML = solutionsProjects.map((project, index) => `
@@ -396,6 +401,8 @@ function renderProcessPreview() {
   const solutionsDiv = divisions.find(d => d.slug === 'solutions');
   const solutionsSteps = processSteps.filter(p => p.division_id === solutionsDiv?.id);
 
+  if (!$('#process-steps')) return;
+
   clearLoadingState('#process-steps');
   $('#process-steps').innerHTML = solutionsSteps.map((step, index) => `
     <li class="reveal" style="animation-delay: ${(index + 1) * 100}ms; position: relative; padding-left: var(--space-10);">
@@ -410,6 +417,8 @@ function renderSolutionsProcess() {
   const { processSteps, divisions } = siteData;
   const solutionsDiv = divisions.find(d => d.slug === 'solutions');
   const solutionsSteps = processSteps.filter(p => p.division_id === solutionsDiv?.id);
+
+  if (!$('#process-steps')) return;
 
   clearLoadingState('#process-steps');
   $('#process-steps').innerHTML = solutionsSteps.map((step, index) => `
@@ -547,11 +556,11 @@ function renderStructuredData() {
     "areaServed": "Kenya",
     "serviceType": "Business websites, Stock & POS systems, School management systems, Programming mentorship"
   };
-  $('#structured-data').textContent = JSON.stringify(structuredData, null, 2);
+  if ($('#structured-data')) $('#structured-data').textContent = JSON.stringify(structuredData, null, 2);
 }
 
 function renderYear() {
-  $('#year').textContent = new Date().getFullYear();
+  if ($('#year')) $('#year').textContent = new Date().getFullYear();
 }
 
 // ========================================
@@ -635,10 +644,12 @@ async function submitContactForm(form, submitBtn, statusEl) {
     delete data.bot_check;
 
     const payload = {
+      division_slug: 'solutions',
       form_type: 'contact',
+      email: '', // column is required; the form has no email field
       full_name: data.name,
       phone: data.phone,
-      message: data.message,
+      project_description: data.message,
       source_page: window.location.pathname,
       user_agent: navigator.userAgent
     };
@@ -736,9 +747,9 @@ function initNavigation() {
   const nav = $('.nav');
   const handleNavScroll = () => {
     if (window.scrollY > 20) {
-      nav.classList.add('scrolled');
+      nav?.classList.add('scrolled');
     } else {
-      nav.classList.remove('scrolled');
+      nav?.classList.remove('scrolled');
     }
   };
   window.addEventListener('scroll', handleNavScroll, { passive: true });
@@ -819,31 +830,35 @@ async function init() {
   showLoadingState('#values-grid');
   showLoadingState('#whatsapp-quick-grid');
 
-  const loaded = await fetchAllData();
-  if (!loaded) return;
-
-  renderHero();
-  renderProblemsWeSolve();
-  renderServicesPreview();
-  renderAcademyServices();
-  renderPortfolioPreview();
-  renderSolutionsPortfolio();
-  renderProcessPreview();
-  renderSolutionsProcess();
-  renderAcademyProcess();
-  renderFAQ();
-  renderAcademyFAQ();
-  renderWhatsAppQuickLinks();
-  renderContactInfo();
-  renderValues();
-  renderStructuredData();
-  renderYear();
-
+  // Menu and forms work even if loading content fails
   initNavigation();
   initForms();
-  initScrollReveal();
   initFab();
   initDivisionCards();
+
+  if (await fetchAllData()) {
+    // One broken section must not blank the rest of the page
+    [renderHero,
+     renderProblemsWeSolve,
+     renderServicesPreview,
+     renderAcademyServices,
+     renderPortfolioPreview,
+     renderSolutionsPortfolio,
+     renderProcessPreview,
+     renderSolutionsProcess,
+     renderAcademyProcess,
+     renderFAQ,
+     renderAcademyFAQ,
+     renderWhatsAppQuickLinks,
+     renderContactInfo,
+     renderValues,
+     renderStructuredData,
+     renderYear].forEach(render => {
+      try { render(); } catch (error) { console.error(render.name, error); }
+    });
+  }
+
+  initScrollReveal();
 }
 
 init();

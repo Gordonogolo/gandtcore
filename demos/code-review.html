@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Code review practice Demo | G&amp;T Core</title>
+<style>*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,sans-serif;background:#f8fafc;color:#0f172a}main{max-width:760px;margin:auto;padding:16px}a{color:#047857}h1{font-size:1.5rem;margin:8px 0}.note{background:#fef3c7;padding:10px;border-radius:8px}section{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:14px;margin:12px 0}input,select,button{font:inherit;min-height:44px;border-radius:8px;border:1px solid #cbd5e1;padding:8px 12px;background:#fff;color:inherit;width:100%;margin-top:8px}button{cursor:pointer}.primary{background:#047857;color:#fff;border-color:#047857}.row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #f1f5f9}.owed{color:#b91c1c}</style>
+</head>
+<body><main>
+<a href="/demos">&larr; All demos</a>
+<h1>Code review practice</h1>
+<p class="note"><strong>Demo only.</strong> A sample lesson with short JavaScript snippets. Refresh the page to start again.</p>
+<section><strong id="q"></strong><pre id="code" style="overflow:auto;background:#0f172a;color:#e2e8f0;padding:12px;border-radius:8px"></pre><div id="options"></div><div id="msg" role="status"></div><button class="primary" id="next">Next snippet</button></section>
+<section><strong>Want this help learning to build this?</strong><br><a href="https://wa.me/254794843896?text=Hi%20G%26T%20Core%2C%20I%20am%20interested%20in%20mentorship.">Message us on WhatsApp</a></section>
+</main>
+<script>
+const el = id => document.getElementById(id);
+const row = (a, b, cls) => { const d = document.createElement('div'); d.className = 'row';
+  for (const t of [a, b]) { const s = document.createElement('span'); s.textContent = t; d.append(s); }
+  if (cls) d.className += ' ' + cls; return d; };
+const items = [
+ {code:'for (let i = 0; i <= list.length; i++) {\n  console.log(list[i]);\n}', options:['The loop runs one step too far','let cannot be used in a loop','console.log cannot print arrays'], answer:0, why:'Use i < list.length. The last index is length - 1.'},
+ {code:'if (role = "admin") {\n  showAdminPanel();\n}', options:['The function name is too long','It assigns instead of comparing','Strings need single quotes'], answer:1, why:'Use ===. A single = sets the value, so the condition is true.'},
+ {code:'const total = "100" + 50;', options:['const cannot hold numbers','Nothing is wrong if you want 150','It joins text and gives "10050"'], answer:2, why:'Convert first: Number("100") + 50.'}];
+let n = 0;
+function render() {
+  const item = items[n];
+  el('q').textContent = 'Snippet ' + (n + 1) + ' of ' + items.length + ': what is the problem?';
+  el('code').textContent = item.code; el('msg').textContent = '';
+  el('options').replaceChildren(...item.options.map((o, i) => { const b = document.createElement('button'); b.textContent = o;
+    b.onclick = () => el('msg').textContent = i === item.answer ? 'Correct. ' + item.why : 'Not quite. Try again.'; return b; }));
+}
+el('next').onclick = () => { n = (n + 1) % items.length; render(); };
+render();
+</script>
+</body>
+</html>

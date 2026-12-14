@@ -26,7 +26,7 @@ INSERT INTO site_settings (id, site_name, parent_tagline, meta_title, meta_descr
 (1, 'G & T Core', 'Simple software for Kenyan businesses',
  'G & T Core | Simple software for Kenyan businesses',
  'Business websites, stock & POS systems with M-Pesa, and school management systems in Nairobi, Kenya.',
- 'https://gandtcore-1113e.web.app/assets/og-image.svg')
+ 'https://gandtcore.web.app/assets/og-image.svg')
 ON CONFLICT (id) DO UPDATE SET
   site_name = EXCLUDED.site_name,
   parent_tagline = EXCLUDED.parent_tagline,

@@ -1,5 +1,14 @@
 {
   "projects": {
     "default": "gandtcore-1113e"
+  },
+  "targets": {
+    "gandtcore-1113e": {
+      "hosting": {
+        "main": [
+          "gandtcore"
+        ]
+      }
+    }
   }
 }

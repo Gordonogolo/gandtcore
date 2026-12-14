@@ -536,7 +536,7 @@ function renderStructuredData() {
     "@type": "LocalBusiness",
     "name": siteSettings.site_name || "G & T Core",
     "description": siteSettings.meta_description || "Business websites, stock & POS systems with M-Pesa, and school management systems in Nairobi, Kenya.",
-    "url": "https://gandtcore-1113e.web.app/",
+    "url": "https://gandtcore.web.app/",
     "telephone": contactInfo.call_number || "+254741277272",
     "email": contactInfo.email || "gordonogolo1@gmail.com",
     "address": {

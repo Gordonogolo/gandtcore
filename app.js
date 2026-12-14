@@ -450,14 +450,15 @@ function renderAcademyProcess() {
 
 function renderFAQ() {
   const { faqs, divisions } = siteData;
-  const academyDiv = divisions.find(d => d.slug === 'academy');
-  const academyFaqs = faqs.filter(f => f.division_id === academyDiv?.id);
+  const solutionsDiv = divisions.find(d => d.slug === 'solutions');
+  // Home page is for business clients: general and Solutions questions
+  const homeFaqs = faqs.filter(f => !f.division_id || f.division_id === solutionsDiv?.id);
 
   const container = $('#faq-grid');
   if (!container) return;
 
   clearLoadingState('#faq-grid');
-  container.innerHTML = academyFaqs.map((faq, index) => `
+  container.innerHTML = homeFaqs.map((faq, index) => `
     <details class="faq-item reveal" style="animation-delay: ${(index + 1) * 50}ms;">
       <summary>${escapeHtml(faq.question)}</summary>
       <div class="faq-answer">${escapeHtml(faq.answer)}</div>
@@ -769,13 +770,19 @@ function initScrollReveal() {
   const revealObserver = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
       if (entry.isIntersecting) {
+        entry.target.classList.remove('pending');
         entry.target.classList.add('visible');
         revealObserver.unobserve(entry.target);
       }
     });
   }, observerOptions);
 
-  $$('.reveal').forEach(el => revealObserver.observe(el));
+  $$('.reveal').forEach(el => {
+    // Leave anything already on screen alone; only content further down fades in
+    if (el.getBoundingClientRect().top < window.innerHeight) return;
+    el.classList.add('pending');
+    revealObserver.observe(el);
+  });
 }
 
 // ========================================

@@ -6,15 +6,15 @@
 /* --- CSS CUSTOM PROPERTIES --- */
 :root {
   /* Brand Colors */
-  --color-primary: #10B981;           /* Emerald - Solutions */
-  --color-primary-dark: #059669;
+  --color-primary: #047857;           /* Emerald - Solutions */
+  --color-primary-dark: #047857;
   --color-primary-light: #D1FAE5;
-  --color-primary-hover: #047857;
+  --color-primary-hover: #065F46;
 
-  --color-secondary: #3B82F6;         /* Blue - Academy */
-  --color-secondary-dark: #2563EB;
-  --color-secondary-light: #DBEAFE;
-  --color-secondary-hover: #1D4ED8;
+  --color-secondary: #2563EB;         /* Blue - Academy */
+  --color-secondary-dark: #1D4ED8;
+  --color-secondary-light: #EFF6FF;
+  --color-secondary-hover: #1E40AF;
 
   --color-accent: #F59E0B;            /* Amber - Accents */
   --color-accent-dark: #D97706;
@@ -46,7 +46,7 @@
   /* Division-specific (dynamic via data-division attribute) */
   --division-color: var(--color-primary);
   --division-color-dark: var(--color-primary-dark);
-  ----division-color-light: var(--color-primary-light);
+  --division-color-light: var(--color-primary-light);
   --division-color-hover: var(--color-primary-hover);
 
   /* Typography */
@@ -823,6 +823,12 @@ hr {
   transition: opacity 0.7s ease, transform 0.7s ease;
 }
 
+/* Keep linked cards clear of the fixed menu */
+.card[id] { scroll-margin-top: calc(var(--nav-height) + var(--space-4)); }
+
+/* Lighter grey text on the dark footer */
+footer { --color-gray-500: var(--color-gray-400); }
+
 /* --- TOAST NOTIFICATIONS --- */
 .toast-container {
   position: fixed;
@@ -1453,6 +1459,9 @@ hr {
 .hero-visual {
   position: relative;
 }
+
+.hero-shot { display: block; width: 100%; max-width: 34rem; text-align: center; font-weight: var(--font-semibold); color: var(--color-primary); }
+.hero-shot img { display: block; width: 100%; height: auto; margin-bottom: var(--space-3); border: 1px solid var(--color-gray-200); border-radius: var(--radius-lg); box-shadow: var(--shadow-xl); }
 
 .hero-visual svg {
   width: 100%;

@@ -43,6 +43,9 @@ const escapeHtml = (str) => {
     .replace(/'/g, '&#039;');
 };
 
+// Names used by the footer links
+const SERVICE_ANCHORS = { 'web-development': 'business-website', 'custom-software': 'stock-pos', 'web-applications': 'school-system' };
+
 const whatsappUrl = (message) => `https://wa.me/254707881102?text=${encodeURIComponent(message)}`;
 
 const getStatusBadge = (status) => {
@@ -214,7 +217,7 @@ function renderServicesPreview() {
 
   clearLoadingState('#services-grid');
   $('#services-grid').innerHTML = solutionsServices.map((service, index) => `
-    <article class="card card-bordered reveal" role="listitem" style="animation-delay: ${(index + 1) * 100}ms;">
+    <article id="${escapeHtml(SERVICE_ANCHORS[service.slug] || service.slug)}" class="card card-bordered reveal" role="listitem" style="animation-delay: ${(index + 1) * 100}ms;">
       <div class="card-body" style="display: flex; flex-direction: column; height: 100%; padding: var(--space-6);">
         <h3 style="font-size: var(--text-xl); font-weight: var(--font-semibold); color: var(--color-gray-900); margin-bottom: var(--space-3);">${escapeHtml(service.title)}</h3>
         <p style="color: var(--color-gray-600); line-height: var(--leading-relaxed); margin-bottom: var(--space-4); flex: 1;">${escapeHtml(service.short_description)}</p>
@@ -240,7 +243,7 @@ function renderAcademyServices() {
 
   clearLoadingState('#academy-services-grid');
   container.innerHTML = academyServices.map((service, index) => `
-    <article class="card card-bordered reveal" role="listitem" style="animation-delay: ${(index + 1) * 100}ms;">
+    <article id="${escapeHtml(SERVICE_ANCHORS[service.slug] || service.slug)}" class="card card-bordered reveal" role="listitem" style="animation-delay: ${(index + 1) * 100}ms;">
       <div class="card-body" style="display: flex; flex-direction: column; height: 100%; padding: var(--space-6);">
         <h3 style="font-size: var(--text-xl); font-weight: var(--font-semibold); color: var(--color-gray-900); margin-bottom: var(--space-3);">${escapeHtml(service.title)}</h3>
         <p style="color: var(--color-gray-600); line-height: var(--leading-relaxed); margin-bottom: var(--space-4); flex: 1;">${escapeHtml(service.short_description)}</p>
@@ -604,23 +607,14 @@ function initFormValidation(form, submitFn) {
 
   function validateForm() {
     const fields = Array.from(form.querySelectorAll('input[required], select[required], textarea[required]'));
-    return fields.every(field => validateField(field));
-  }
-
-  function updateSubmitState() {
-    const isValid = validateForm();
-    const isHoneypotFilled = honeypot && honeypot.value !== '';
-    if (submitBtn) {
-      submitBtn.disabled = !isValid || isHoneypotFilled;
-    }
+    // Check every field so all problems show at once
+    return fields.map(validateField).every(Boolean);
   }
 
   form.querySelectorAll('input, select, textarea').forEach(field => {
-    field.addEventListener('input', () => { validateField(field); updateSubmitState(); });
-    field.addEventListener('blur', () => validateField(field));
+    field.addEventListener('input', () => { if (field.getAttribute('aria-invalid') === 'true') validateField(field); });
+    field.addEventListener('blur', () => { if (field.value) validateField(field); });
   });
-
-  updateSubmitState();
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -644,6 +638,11 @@ async function submitContactForm(form, submitBtn, statusEl) {
     const data = Object.fromEntries(formData.entries());
     delete data.bot_check;
 
+    // Open WhatsApp before any await, or the browser blocks the new tab
+    const chatUrl = whatsappUrl(`Hi G & T Core, I'm ${data.name} (${data.phone}). ${data.message}`);
+    window.open(chatUrl, '_blank', 'noopener');
+    const chatLink = `<a href="${escapeHtml(chatUrl)}" target="_blank" rel="noopener noreferrer"><strong>Open WhatsApp</strong></a>`;
+
     const payload = {
       division_slug: 'solutions',
       form_type: 'contact',
@@ -660,18 +659,18 @@ async function submitContactForm(form, submitBtn, statusEl) {
 
     if (statusEl) {
       statusEl.className = 'form-status success';
-      statusEl.textContent = 'Thanks! We will reply on WhatsApp within one business day.';
+      statusEl.innerHTML = `Almost done: press send in WhatsApp so your message reaches us. ${chatLink}`;
       statusEl.hidden = false;
     }
-    showToast('Message sent!', 'success');
+    showToast('Now press send in WhatsApp.', 'success');
     form.reset();
   } catch (error) {
     if (statusEl) {
       statusEl.className = 'form-status error';
-      statusEl.textContent = 'Something went wrong. Please message us directly on WhatsApp.';
+      statusEl.textContent = 'We could not save your message here. Please send it to us on WhatsApp.';
       statusEl.hidden = false;
     }
-    showToast('Submission failed. Please try again.', 'error');
+    showToast('Please send your message on WhatsApp.', 'error');
   } finally {
     submitBtn.classList.remove('btn-loading');
     submitBtn.disabled = false;
@@ -864,6 +863,9 @@ async function init() {
       try { render(); } catch (error) { console.error(render.name, error); }
     });
   }
+
+  // Cards are added after the page loads, so jump to the linked one now
+  if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
 
   initScrollReveal();
 }
